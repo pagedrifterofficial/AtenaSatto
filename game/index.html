@@ -794,7 +794,7 @@ function buildRec(b){const s=pl.stats;[['経過日数',day+'日'],['これまで
  b.appendChild(el('h3',null,'目標（おまけ）'));GOALS.forEach(([k,f])=>{const ok=f();const r=el('div','row');r.appendChild(el('div','nm '+(ok?'up':''),(ok?'★ ':'☆ ')+k));b.appendChild(r)})}
 const HELP='【操作】\n移動：WASD / 矢印キー（Shiftで走る）\n使う・調べる：Space / J / Enter（押しっぱなしで連続作業）\n持ち物の切り替え：1〜0 キー / マウスホイール / Q・R\nメニュー：I / Tab / E　閉じる：Esc\nマウス：となりのマスをクリックしてもOK\nスマホ：左のスティックで移動、「使う」ボタンで行動\n\n【お金の稼ぎ方】\n・畑：クワで耕して種をまき、毎日水やり\n・釣り：釣具屋で竿を買い、水辺で「!」が出たら押す→緑のゾーンで止める\n・採掘：北の山で岩や鉱石を掘る。炉で延べ棒に\n・林業：木を切って木材を売る、家具を作る\n・牧場：動物を買って好きな場所に放す\n・加工：樽・加工機・燻製器で高く売れる品に\n・依頼：住民の頼みごとを聞く\n・相場：毎朝変わる値段を見て売りどきを狙う\n・銀行の利息、宝くじ…\n\n建物は自由に建てて壊せます（ハンマーで回収）。橋や埋め立て土で地形も変えられます。好きなように暮らしてください！';
 function buildSys(b){b.appendChild(btn('いま保存する',()=>{toast(save()?'保存しました':'保存できませんでした')}));b.appendChild(document.createTextNode(' '));
- b.appendChild(btn('新しい島で最初から',()=>{if(confirm('今のデータを消して、新しい島で始めますか？')){try{localStorage.removeItem(KEY)}catch(e){}closePanel();newGame();save();toast('新しい島にやってきた！')}},false,'alt'));
+ b.appendChild(btn('新しい島で最初から',()=>{closePanel();showDialog('確認','今のデータを消して、新しい島で始めますか？\n（元には戻せません）',[['新しい島へ',()=>{closeDialog();try{localStorage.removeItem(KEY)}catch(e){}newGame();save();toast('新しい島にやってきた！')}],['やめる',closeDialog]])},false,'alt'));
  b.appendChild(el('p','tip','データはこのブラウザに自動保存されます（毎朝・1分ごと）。'));const p=el('div','detail');p.style.whiteSpace='pre-wrap';p.textContent=HELP;b.appendChild(p)}
 
 // --- お店 ---
@@ -846,7 +846,10 @@ function buildStore(b){const o=storeObj;const bin=storeKind==='bin';
 
 // --- 看板 ---
 function readSign(o){showDialog('看板',o.text||'（何も書かれていない）',[['書きかえる',()=>{closeDialog();editSign(o)}],['とじる',closeDialog]])}
-function editSign(o){const t=prompt('看板に書く文字（40文字まで）',o.text||'');if(t!=null)o.text=t.slice(0,40);clearKeys()}
+function editSign(o){showDialog('看板に書く（40文字まで）','',[['書く',()=>{o.text=inp.value.slice(0,40);closeDialog()}],['やめる',closeDialog]]);
+ const inp=document.createElement('input');inp.id='signInput';inp.maxLength=40;inp.value=o.text||'';inp.style.cssText='width:100%;font:inherit;font-size:16px;padding:6px;background:#1b1829;color:#fbf4e2;border:2px solid #4a4366';
+ inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){o.text=inp.value.slice(0,40);closeDialog()}else if(e.key==='Escape')closeDialog()});
+ $('dtext').appendChild(inp);setTimeout(()=>inp.focus(),30)}
 
 // --- HUD ---
 let hudCache='';
@@ -863,7 +866,7 @@ function updateHUD(){const hh=Math.floor(time/60)%24,mm=Math.floor(time%60/10)*1
 const keys={};let joy={x:0,y:0,on:false};
 function clearKeys(){for(const k in keys)keys[k]=false;joy.on=false;joy.x=joy.y=0;$('knob').style.transform='';touchA=false}
 let touchA=false;
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='tab')e.preventDefault();
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='tab')e.preventDefault();
  if(dialogOpen){if(k==='escape')closeDialog();else if((k===' '||k==='enter'||k==='j')&&!e.repeat){const bs=$('dbtns').querySelectorAll('button');if(bs.length===1){e.preventDefault();bs[0].click()}}return}
  if(panelOpen){if(k==='escape'||k==='i'||k==='tab'||k==='e')closePanel();return}
  if(fading)return;keys[k]=true;
