@@ -1211,7 +1211,7 @@ function moveEnt(e,mx,my,fly){
  const ok=(x,y)=>{if(fly)return x>8&&y>8&&x<W*T-8&&y<H*T-8&&!inTown(Math.floor(x/T),Math.floor(y/T),1);return boxFree(x,y,4)&&!inTown(Math.floor(x/T),Math.floor((y-3)/T),1)};
  let moved=false;if(ok(e.x+mx,e.y)){e.x+=mx;moved=true}if(ok(e.x,e.y+my)){e.y+=my;moved=true}return moved}
 function updateMons(dt){
- for(let i=mons.length-1;i>=0;i--){const e=mons[i],D=EN[e.k];if(e.flash>0)e.flash-=dt;e.hitcd-=dt;
+ for(let i=mons.length-1;i>=0;i--){const e=mons[i];if(!e)continue;const D=EN[e.k];if(e.flash>0)e.flash-=dt;e.hitcd-=dt;
   const dx=pl.x-e.x,dy=pl.y-e.y,d=Math.hypot(dx,dy)||1;
   if(d>45*T||(e.night&&time>=6*60+30&&time<18*60)){if(e.night&&d<30*T)puffPx(e.x,e.y-6,'#c8c0d8',6);mons.splice(i,1);continue}
   if(e.kb>0){e.kb-=dt;moveEnt(e,e.kbx*dt,e.kby*dt,D.fly);continue}
@@ -1225,11 +1225,11 @@ function updateMons(dt){
   else{e.tmr-=dt;if(e.tmr<=0){if(rnd()<0.4){e.vx=e.vy=0}else{const k=ri(0,3);e.dir=k;e.vx=DV[k][0]*D.sp*0.5;e.vy=DV[k][1]*D.sp*0.5}e.tmr=1+rnd()*2}
    if(e.vx||e.vy){e.moving=moveEnt(e,e.vx*dt,e.vy*dt,D.fly);e.walk+=dt*6;if(!e.moving)e.tmr=0}else e.moving=false}
   if(d<11&&e.hitcd<=0){damagePlayer(D.atk,e);e.hitcd=1}}
- for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;let dead=s.life<=0;
+ for(let i=shots.length-1;i>=0;i--){const s=shots[i];if(!s)continue;s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;let dead=s.life<=0;
   const tx=Math.floor(s.x/T),ty=Math.floor((s.y+6)/T);if(!inb(tx,ty))dead=true;else{const o=obj[idx(tx,ty)];if(o&&OD[o.t].s&&s.k!=='dfire')dead=true}
   if(!dead){if(s.from==='p'){for(const e of mons.slice()){if(s.hit.includes(e))continue;const R=EN[e.k].boss?26:11;if(Math.hypot(e.x-s.x,(e.y-8)-s.y)<R){s.hit.push(e);hurtEnemy(e,s.dmg,Math.sign(s.vx),Math.sign(s.vy));if(!s.pierce){dead=true;break}}}}
    else if(Math.hypot(pl.x-s.x,(pl.y-8)-s.y)<10){damagePlayer(s.dmg,s);dead=true}}
-  if(dead){if(s.k!=='arrow')puffPx(s.x,s.y,s.k==='star'?'#ffe04a':'#ff8a2a',4);shots.splice(i,1)}}}
+  if(dead){if(s.k!=='arrow')puffPx(s.x,s.y,s.k==='star'?'#ffe04a':'#ff8a2a',4);const j=shots.indexOf(s);if(j>=0)shots.splice(j,1)}}}
 
 // ================= 釣り =================
 function startFish(){const[px,py]=ptile();const[dx,dy]=DV[pl.dir];let tg=null;
@@ -1441,11 +1441,12 @@ function updateEvents(){if(!ev)return;
 function askSleep(tx,ty){showDialog('ベッド','寝て次の日にしますか？',[['寝る',()=>{closeDialog();pl.home={m:cur,x:tx,y:ty};sleep(false)}],['まだ起きてる',closeDialog]])}
 function passOut(){const loss=Math.min(Math.floor(pl.money*0.1),1000);pl.money-=loss;sleep(true,'夜遅くまで起きていて、倒れてしまった…'+(loss?'\n医者代として '+loss+'G 払った。':''))}
 function afterEnter(){mons.length=0;shots.length=0;resetTrail();markExplored();lockKey=ptile().join(',');pl.visited[cur]=1;hudCache='';dirtyHot=true}
-function enterMap(id,x,y){setMap(id);let px=x,py=y;if(solidTile(x,y)){for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[0,2],[2,0],[-2,0],[0,-2]])if(!solidTile(x+dx,y+dy)){px=x+dx;py=y+dy;break}}
+function freeNear(x,y){if(!solidTile(x,y))return[x,y];for(let r=1;r<=6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(!solidTile(x+dx,y+dy))return[x+dx,y+dy]}return null}
+function enterMap(id,x,y){setMap(id);let q=freeNear(x,y);if(!q){const e=CM.entry||CM.dock||CM.arrive;if(e)q=freeNear(e.x,e.y)}if(!q)q=[x,y];let px=q[0],py=q[1];
  pl.x=px*T+8;pl.y=py*T+12;afterEnter()}
 function goHomePos(){const h=pl.home;if(!h)return;if(!MAPS[h.m]){pl.home={m:'home',x:22,y:15}}enterMap(pl.home.m,pl.home.x,pl.home.y+1)}
 function travel(fn,title,msg){if(fading)return;fading=true;paused=true;cancelFish();const f=document.getElementById('fade');f.style.opacity=1;
- setTimeout(()=>{fn();mons.length=0;shots.length=0;markExplored();f.style.opacity=0;fading=false;paused=dialogOpen||panelOpen;if(title)showDialog(title,msg||'',[['OK',closeDialog]])},550)}
+ setTimeout(()=>{try{fn()}catch(e){console.error(e);try{goHomePos()}catch(e2){}}mons.length=0;shots.length=0;try{markExplored()}catch(e){}f.style.opacity=0;fading=false;paused=dialogOpen||panelOpen;if(title)showDialog(title,msg||'',[['OK',closeDialog]])},550)}
 function goHome(){travel(goHomePos);toast('家に帰ってきた')}
 function openShopFor(k){if(k==='tradehall'){talkLeader('mira',null);return}if(k==='ferry')openFerry();else if(k==='guild')openGuild();else if(k==='inn')openInn();else openShop(k)}
 function enterBuilding(b){if(!b.to||!MAPS[b.to]){openShopFor(b.k);return}travel(()=>{enterMap(b.to,6,8);const K=KEEPERS[b.k];if(K)toast(K.n+'「'+K.hello+'」')})}
@@ -1455,8 +1456,8 @@ function enterLM(o){const m=MAPS[o.to];if(m.kind==='island'){toast(m.n+'へは�
 function exitToOver(){if(fading||cur==='over')return;const p=owOf(CM);travel(()=>{setMap('over');let px=p.x,py=p.y+1;for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=p.x+dx,y=p.y+dy;const o=inb(x,y)&&obj[idx(x,y)];if(!solidTile(x,y)&&!(o&&o.t==='lm')){px=x;py=y;break}}
  pl.x=px*T+8;pl.y=py*T+12;afterEnter()})}
 function sleep(passed,pre,stay){if(fading)return;fading=true;paused=true;cancelFish();const f=document.getElementById('fade');f.style.opacity=1;const late=time>=24*60;
- setTimeout(()=>{const rep=newDay();pl.en=passed?Math.round(pl.enMax*0.6):late?Math.round(pl.enMax*0.85):pl.enMax;pl.hp=pl.hpMax;pl._tired=0;if(stay)afterEnter();else goHomePos();
-  save();f.style.opacity=0;fading=false;paused=false;showDialog(day+'日目の朝',(pre?pre+'\n\n':'')+rep,[['今日もがんばろう',closeDialog]])},700)}
+ setTimeout(()=>{let rep='';try{rep=newDay()}catch(e){console.error(e)}pl.en=passed?Math.round(pl.enMax*0.6):late?Math.round(pl.enMax*0.85):pl.enMax;pl.hp=pl.hpMax;pl._tired=0;try{if(stay)afterEnter();else goHomePos()}catch(e){console.error(e)}
+  if(!save()&&!pl._saveWarn){pl._saveWarn=1;toast('自動保存に失敗しました（ブラウザの保存容量を確認してください）')}f.style.opacity=0;fading=false;paused=false;showDialog(day+'日目の朝',(pre?pre+'\n\n':'')+rep,[['今日もがんばろう',closeDialog]])},700)}
 function newDay(){const back=cur;let sold=0,cnt=0;
  for(const id in MAPS)for(const o of MAPS[id].obj){if(o&&o.t==='bin'){for(let k=0;k<o.items.length;k++){const s=o.items[k];if(s){sold+=sellPrice(s.id)*s.n;cnt+=s.n;o.items[k]=null}}}}
  if(sold){pl.money+=sold;pl.stats.earned+=sold;pl.stats.shipped+=cnt}
@@ -1632,6 +1633,7 @@ function buildRec(b){const s=pl.stats;[['経過日数',day+'日'],['これまで
  b.appendChild(el('h3',null,'目標（おまけ）'));GOALS.forEach(([k,f])=>{const ok=f();const r=el('div','row');r.appendChild(el('div','nm '+(ok?'up':''),(ok?'★ ':'☆ ')+k));b.appendChild(r)})}
 const HELP='【操作】\n移動：WASD / 矢印キー（Shiftで走る）\n使う・調べる・攻撃：Space / J / Enter（押しっぱなしで連続）\n持ち物の切り替え：1〜0 キー / マウスホイール / Q・R\nメニュー：I / Tab / E　地図：M　閉じる：Esc\nマウス：となりのマスをクリック（弓や杖はクリックした方向に撃つ）\nスマホ：左のスティックで移動、「使う」ボタンで行動\n\n【ワールドマップ】\n・外に出るとワールドマップ。町・城・洞窟・森・塔などの印に触れると中に入れる\n・中のマップの端まで歩く（洞窟は出口に乗る）とワールドマップに戻る\n・アステル城：王様の依頼、冒険者ギルド（仲間を雇う）、宿屋\n・みなと町：防具屋・武器屋・道具屋、島への渡し船\n・仲間はあなたの後ろをついて歩き、一緒に戦う\n\n【三つの国】\n・アステル王国（騎士道と秩序）：王の依頼で騎士の称号\n・交易都市ミラジア（自由と商い）：税なしで売値1割増、交易館で納品依頼\n・森の国シルヴァ（自然との共生）：木を植えると喜ばれ、切ると嫌われる。長老の依頼\n・メニューの「国々」で各国の評判と称号を確認できる\n\n【お金の稼ぎ方】\n・畑、釣り、採掘、林業、牧場、加工、料理\n・住民の依頼、王の依頼、討伐依頼、宝箱、宝の地図\n・相場とお祭り（7日ごと）で売りどきを狙う\n・銀行の利息、宝くじ…\n\n町や城・家の中は安全。外のフィールドや洞窟には魔物が出る（明かりのそばは安全）。\n建物は自由に建てて壊せます（ハンマーで回収）。好きなように暮らしてください！';
 function buildSys(b){b.appendChild(btn('いま保存する',()=>{toast(save()?'保存しました':'保存できませんでした')}));b.appendChild(document.createTextNode(' '));
+ b.appendChild(btn('動けなくなったら：家に戻る',()=>{closePanel();fading=false;goHome()},false,'alt'));b.appendChild(document.createTextNode(' '));
  b.appendChild(btn('新しい島で最初から',()=>{closePanel();showDialog('確認','今のデータを消して、新しい島で始めますか？\n（元には戻せません）',[['新しい島へ',()=>{closeDialog();try{localStorage.removeItem(KEY)}catch(e){}newGame();save();toast('新しい島にやってきた！')}],['やめる',closeDialog]])},false,'alt'));
  b.appendChild(el('p','tip','データはこのブラウザに自動保存されます（毎朝・1分ごと）。'));const p=el('div','detail');p.style.whiteSpace='pre-wrap';p.textContent=HELP;b.appendChild(p)}
 
@@ -1879,7 +1881,7 @@ function start(){genGround();resize();
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('beforeunload',save);
 window.__G={get pl(){return pl},get inv(){return inv},get obj(){return obj},get ground(){return ground},get mons(){return mons},get ev(){return ev},get MAPS(){return MAPS},get cur(){return cur},get CM(){return CM},get W(){return W},get H(){return H},enterMap,setMap,exitToOver,enterLM,get explored(){return explored},
- addItem,talkLine,newDay,act,get time(){return time},set time(v){time=v},openMenu,openShop,closePanel,closeDialog,interact,target,spawnMon,save,load,calcStats,equip,rollEvents,useItem,openFerry};
+ addItem,talkLine,solidTile,newGame,LMDEF,NPCD,newDay,act,get time(){return time},set time(v){time=v},openMenu,openShop,closePanel,closeDialog,interact,target,spawnMon,save,load,calcStats,equip,rollEvents,useItem,openFerry};
 if(document.fonts&&document.fonts.load){Promise.race([document.fonts.load('16px DotGothic16'),new Promise(r=>setTimeout(r,1500))]).finally(start)}else start();
 })();
 </script>
