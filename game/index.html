@@ -26,6 +26,7 @@ button.alt{background:#5a5278;color:var(--ink);box-shadow:inset -2px -3px 0 #3a3
 .bar i{display:block;height:100%;width:100%}
 #hHp{background:linear-gradient(90deg,#e24a3a,#ff8a7a)}#hEn{background:linear-gradient(90deg,#ffb84a,#7be07b)}
 #hSub{font-size:12px;color:#9fd0ff}
+#hLoc{font-size:13px;color:#cfe8ff}
 #hEv{font-size:12px;color:var(--acc)}
 #hEv:empty,#hSub:empty{display:none}
 #menuBtn{position:fixed;right:8px;top:8px;font-size:15px;padding:8px 12px}
@@ -65,7 +66,7 @@ button.alt{background:#5a5278;color:var(--ink);box-shadow:inset -2px -3px 0 #3a3
 .stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:6px 0}
 .stats b{color:var(--acc);font-weight:normal}
 h3{margin:12px 0 6px;font-weight:normal;color:var(--acc);font-size:16px}
-#mapc{width:100%;max-width:640px;image-rendering:pixelated;display:block;margin:0 auto;border:2px solid var(--slotb)}
+.mapc{width:100%;max-width:640px;image-rendering:pixelated;display:block;margin:0 auto;border:2px solid var(--slotb)}
 #dialog{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(580px,calc(100vw - 16px));z-index:11;padding:10px 12px}
 #dname{color:var(--acc);margin-bottom:4px}
 #dtext{white-space:pre-wrap;line-height:1.6;font-size:15px;max-height:50vh;overflow:auto}
@@ -91,7 +92,7 @@ h3{margin:12px 0 6px;font-weight:normal;color:var(--acc);font-size:16px}
 <body>
 <canvas id="cv"></canvas>
 <div id="flash"></div>
-<div id="hud" class="box"><div id="hMoney"></div><div id="hTime"></div><div class="bar" title="HP"><i id="hHp"></i></div><div class="bar" title="体力"><i id="hEn"></i></div><div id="hSub"></div><div id="hEv"></div></div>
+<div id="hud" class="box"><div id="hMoney"></div><div id="hTime"></div><div id="hLoc"></div><div class="bar" title="HP"><i id="hHp"></i></div><div class="bar" title="体力"><i id="hEn"></i></div><div id="hSub"></div><div id="hEv"></div></div>
 <button id="menuBtn">メニュー</button><button id="mapBtn">地図</button>
 <div id="boss" class="box" hidden><div id="bossName"></div><div class="bar"><i id="bossHp"></i></div></div>
 <div id="hint" class="box"></div>
@@ -105,7 +106,7 @@ h3{margin:12px 0 6px;font-weight:normal;color:var(--acc);font-size:16px}
 (function(){
 'use strict';
 // ================= 基本 =================
-const T=16,W=320,H=320,CX=150,CY=140,KEY='nobinobi_hakoniwa_v2';
+const T=16,KEY='nobinobi_hakoniwa_v3';let W=90,H=90;
 const DV=[[0,1],[0,-1],[1,0],[-1,0]];
 const rnd=Math.random,ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v,pick=a=>a[Math.floor(rnd()*a.length)];
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -264,7 +265,7 @@ function machineRecipe(t,id){const it=IT[id];if(!it)return null;
 const MACH_HELP={furnace:'銅・鉄・金・ミスリルの鉱石を3個入れると延べ棒になる',keg:'作物を入れるとジュースやジャムになる（1日）',smoker:'魚を入れると燻製になる（6時間）',press:'タマゴ・ミルク・羊毛を加工できる'};
 
 // ================= オブジェクト =================
-const OD={tree:{s:1},palm:{s:1},pine:{s:1},deadtree:{s:1},cactus:{s:1},sapling:{s:0},rock:{s:1},ore_copper:{s:1},ore_iron:{s:1},ore_gold:{s:1},ore_gem:{s:1},ore_mithril:{s:1},ore_fire:{s:1},meteor:{s:1,light:30},
+const OD={lm:{s:0},exitp:{s:0},tree:{s:1},palm:{s:1},pine:{s:1},deadtree:{s:1},cactus:{s:1},sapling:{s:0},rock:{s:1},ore_copper:{s:1},ore_iron:{s:1},ore_gold:{s:1},ore_gem:{s:1},ore_mithril:{s:1},ore_fire:{s:1},meteor:{s:1,light:30},
  bush:{s:1},weed:{s:0},flower:{s:0},mushroom:{s:0},shell:{s:0},herb:{s:0},crop:{s:0},bld:{s:1},ruin:{s:1},tchest:{s:1},star:{s:0,light:60},lostcat:{s:0},dock:{s:1,light:30},
  torch:{s:1,light:52},lamp:{s:1,light:80},fence:{s:1},wall_wood:{s:1},wall_stone:{s:1},door:{s:1},chest:{s:1},bed:{s:1},table:{s:1},chair:{s:0},rug:{s:0},pot:{s:1},sign:{s:1},bench:{s:1},stove:{s:1,light:28},anvil:{s:1},
  furnace:{s:1},keg:{s:1},press:{s:1},smoker:{s:1},hive:{s:1},sprinkler:{s:0},sprinkler2:{s:0},bin:{s:1},statue:{s:1},warp:{s:1,light:36}};
@@ -363,13 +364,14 @@ function objSprite(t,v){v=v||0;switch(t){
  case'statue':return S_('statue',()=>outline(mk(16,26,D=>{D.r(2,18,12,7,'#9a9aa6');D.r(2,18,12,1,'#b8b8c4');D.ell(8,5,3,3,'#f2c94c');D.r(5,9,6,9,'#e0b030');D.r(3,10,2,5,'#e0b030');D.r(11,10,2,5,'#e0b030');D.p(7,4,'#fff3a0')})));
  case'warp':return S_('warp',()=>outline(mk(14,28,D=>{D.r(3,12,8,15,'#9a9aa6');D.r(3,12,8,1,'#c0c0cc');D.r(2,25,10,2,'#7a7a86');D.ell(7,7,4,5,'#5ab0f0');D.ell(6,5,1,2,'#d0f0ff');D.p(8,9,'#3a80d0')})));
  case'dock':return S_('dock',()=>outline(mk(14,28,D=>{D.r(5,4,3,23,'#7a4a26');D.r(5,4,1,23,'#9a6232');D.r(8,4,6,5,'#e24a3a');D.r(8,6,6,1,'#ffffff');D.line(3,16,10,20,'#d8c8a0');D.ell(6,24,3,1,'#5a3a20')})));
+ case'exitp':return S_('exitp',()=>outline(mk(18,16,D=>{D.ell(9,10,8,6,'#5a5048');D.ell(9,11,5,5,'#f6ecd0');D.r(4,13,10,3,'#f6ecd0');D.r(6,12,6,1,'#ffffff')})));
  case'star':return S_('star'+v,()=>outline(mk(16,16,D=>{const c=v?'#fff3a0':'#ffe04a';D.r(7,2,2,12,c);D.r(2,7,12,2,c);D.r(5,5,6,6,c);D.p(4,4,c);D.p(11,4,c);D.p(4,11,c);D.p(11,11,c);D.r(7,7,2,2,'#ffffff')})));
  }return S_('none',()=>mk(16,16,D=>D.r(4,4,8,8,'#f0f')))}
 
 // 地面 0深海 1海 2砂 3草 4道 5畑 6岩場 7木床 8石畳 9レンガ 10森 11池 12橋 13雪 14砂漠 15沼地 16溶岩台地 17溶岩 18沼水 19遺跡床
 const GS=[],GW=[],GTW=[];
 const isWater=g=>g===0||g===1||g===11||g===18;
-const MAPC=['#2a5fae','#3d8fd6','#ead69a','#5fae45','#b8915a','#8a5a34','#8e8e98','#b07a44','#a8a8b2','#cdb48a','#3f8a3a','#3aa0c0','#a8703a','#eef4fa','#e8b86a','#5a6a3a','#4a4448','#e2501a','#4a6a4a','#8a8a7a'];
+const MAPC=['#2a5fae','#3d8fd6','#ead69a','#5fae45','#b8915a','#8a5a34','#8e8e98','#b07a44','#a8a8b2','#cdb48a','#3f8a3a','#3aa0c0','#a8703a','#eef4fa','#e8b86a','#5a6a3a','#4a4448','#e2501a','#4a6a4a','#8a8a7a','#8e8e98','#4a4038','#2a2420'];
 function genGround(){const r=mulberry32(11),pk=a=>a[(r()*a.length)|0];
  const v4=fn=>[0,1,2,3].map(v=>mk(16,16,D=>fn(D,v)));
  const tuft=(D,x,y,c)=>{D.p(x,y,c);D.p(x+2,y,c);D.p(x+1,y+1,c)};
@@ -389,6 +391,9 @@ function genGround(){const r=mulberry32(11),pk=a=>a[(r()*a.length)|0];
  GS[15]=v4((D,v)=>{D.r(0,0,16,16,'#5a6a3a');for(let i=0;i<28;i++)D.p(r()*16,r()*16,pk(['#4a5a30','#6a7a44','#3a4a28']));if(v===2)D.ell(8,8,3,1,'#4a5a4a')});
  GS[16]=v4((D,v)=>{D.r(0,0,16,16,'#4a4448');for(let i=0;i<22;i++)D.p(r()*16,r()*16,pk(['#3a3438','#5a5458','#443e42']));if(v>1){const x=r()*10|0,y=r()*10|0;D.line(x,y,x+5,y+3,'#2a2428');if(v===3)D.p(x+2,y+1,'#c04a1a')}});
  GS[19]=v4((D,v)=>{D.r(0,0,16,16,'#8a8a7a');D.r(0,0,16,1,'#6a6a5e');D.r(0,8,16,1,'#6a6a5e');D.r(0,0,1,8,'#6a6a5e');D.r(8,8,1,8,'#6a6a5e');for(let i=0;i<v*3;i++)D.p(r()*16,r()*16,'#5a7a3a')});
+ GS[20]=v4(D=>{D.r(0,0,16,16,'#5fae45');for(let y=0;y<13;y++){const w=y+3;D.r(8-(w>>1),2+y,w,1,y<3?'#f4f8ff':'#8e8e98');if(y>=3)D.r(8,2+y,w>>1,1,'#767682')}D.r(1,14,14,1,'#4a8f34')});
+ GS[21]=sp('#4a4038',['#3e352e','#56493f','#40372f'],24);
+ GS[22]=v4(D=>{D.r(0,0,16,16,'#2a2420');D.r(0,0,16,11,'#5a4e44');for(let i=0;i<14;i++)D.p(r()*16,r()*10,pk(['#6a5e52','#4a4038','#7a6e62']));D.r(0,11,16,1,'#3a302a')});
  const wat=(base,lite)=>[0,1,2].map(f=>mk(16,16,D=>{D.r(0,0,16,16,base);for(let i=0;i<3;i++){const y=(i*6+f*2)%16,x=(i*5+f*3)%12;D.r(x,y,4,1,lite)}}));
  GW[0]=wat('#2a5fae','#3e78c4');GW[1]=wat('#3d8fd6','#66aee8');GW[11]=wat('#3aa0c0','#6cc4dc');GW[18]=wat('#3e5a44','#5a7a52');
  GW[17]=[0,1,2].map(f=>mk(16,16,D=>{D.r(0,0,16,16,'#d8401a');for(let i=0;i<4;i++){const x=(i*5+f*2)%14,y=(i*7+f*3)%14;D.ell(x+1,y+1,2,1,'#ff9a2a')}D.p((f*5)%16,(f*7)%16,'#ffe07a')}))}
@@ -415,6 +420,27 @@ function enemyBase(k,f){switch(k){
   D.ell(28,28,12,10,c);D.ell(28,31,8,6,'#e8c878');D.ell(28,14,7,6,c);D.r(22,7,2,4,'#f2e6c0');D.r(33,7,2,4,'#f2e6c0');D.r(25,13,2,2,'#ffe04a');D.r(31,13,2,2,'#ffe04a');D.r(26,18,6,2,d);
   D.r(19,36,6,8,c);D.r(32,36,6,8,c);D.r(18,42,8,2,d);D.r(31,42,8,2,d);D.line(40,32,52,40,c);D.line(40,33,52,41,c);D.ell(24,24,2,2,l)}));
  }}
+
+function owTreeSpr(){return outline(mk(12,14,D=>{D.r(5,9,2,4,'#6a4224');D.ell(6,6,4,4,'#2f7a34');D.ell(5,5,2,2,'#4fae44')}))}
+function lmSpr(k){return S_('lm'+k,()=>outline(mk(24,24,D=>{const house=(x,y,roof)=>{D.r(x+1,y+4,7,5,'#f0e0c0');D.r(x,y+2,9,3,roof);D.r(x+1,y+1,7,1,roof);D.r(x+2,y,5,1,roof);D.r(x+4,y+6,2,3,'#6a4224')};
+ switch(k){
+ case'town':house(2,10,'#c8463c');house(13,7,'#2e6fb0');house(8,14,'#8a5a30');break;
+ case'castle':D.r(4,9,16,13,'#a8a8b4');D.r(1,5,6,17,'#9898a6');D.r(17,5,6,17,'#9898a6');for(let x=4;x<20;x+=3)D.r(x,7,2,2,'#a8a8b4');D.r(1,2,6,3,'#3a5ab0');D.r(17,2,6,3,'#3a5ab0');D.r(3,0,2,2,'#3a5ab0');D.r(19,0,2,2,'#3a5ab0');D.r(10,15,4,7,'#3a2a20');D.r(11,1,1,7,'#5a5a66');D.r(12,1,4,3,'#e24a3a');D.r(3,12,2,2,'#3a3a46');D.r(19,12,2,2,'#3a3a46');break;
+ case'home':house(5,8,'#f08a24');D.r(3,20,18,1,'#a8703a');for(let x=3;x<21;x+=3)D.r(x,18,1,3,'#a8703a');D.ell(18,8,2,2,'#4fae44');break;
+ case'port':D.r(0,16,24,8,'#3d8fd6');D.r(0,16,24,1,'#9fd4f0');house(2,5,'#2e6fb0');D.r(12,15,10,3,'#8a5a30');D.r(16,6,1,9,'#6a4224');D.r(17,7,5,6,'#f4f4f4');break;
+ case'forest':[[6,10],[17,10],[11,6],[12,14]].forEach(([x,y])=>{D.r(x-1,y+3,2,5,'#6a4224');D.ell(x,y,5,5,'#2f7a34');D.ell(x-1,y-1,2,2,'#4fae44')});break;
+ case'plains':D.r(9,8,6,13,'#e8dcc0');D.r(8,6,8,3,'#c8463c');D.line(12,8,4,2,'#8a5a30');D.line(12,8,20,14,'#8a5a30');D.line(12,8,20,2,'#8a5a30');D.line(12,8,4,14,'#8a5a30');D.r(11,16,2,5,'#6a4224');[[3,20],[20,21],[5,17]].forEach(([x,y])=>{D.p(x,y,'#f05a7a');D.p(x+1,y,'#f2d24a')});break;
+ case'crag':for(let y=0;y<16;y++){const w=y+2;D.r(12-(w>>1),6+y,w,1,y<3?'#f4f8ff':'#8e8e98')}for(let y=0;y<10;y++)D.r(4-(y>>1),12+y,y+3,1,'#7a7a86');D.p(12,10,'#e0803a');D.p(14,15,'#f6d04a');break;
+ case'cave':D.ell(12,14,11,9,'#7a6a5a');D.ell(12,12,9,7,'#8a7a6a');D.ell(12,17,5,6,'#1e140c');D.r(7,22,10,2,'#1e140c');D.p(8,9,'#9a8a7a');break;
+ case'snow':[[6,12],[16,10],[11,16]].forEach(([x,y])=>{for(let k=0;k<8;k++){const w=Math.round(k/7*4);D.r(x-w,y-6+k,w*2+1,1,k<2?'#f4f8ff':'#2f6a4a')}D.r(x,y+2,1,3,'#6a4224')});D.r(2,21,20,2,'#eef4fa');break;
+ case'swamp':D.ell(12,18,10,4,'#3e5a44');D.ell(12,18,8,2,'#5a7a52');D.r(6,6,2,13,'#6a5a4a');D.line(7,8,2,3,'#6a5a4a');D.line(7,10,13,5,'#6a5a4a');D.p(16,17,'#8aa83a');D.p(18,19,'#8aa83a');break;
+ case'desert':D.ell(12,19,10,4,'#e8b86a');D.ell(14,19,4,2,'#3aa0c0');for(let y=6;y<19;y++)D.p(8+Math.round(Math.sin(y/3)),y,'#a07040');[[2,6],[14,6],[8,2],[4,10],[13,10]].forEach(([x,y])=>D.line(8,6,x,y,'#3fa04a'));break;
+ case'ruins':D.r(3,8,3,13,'#9a9a8a');D.r(10,4,4,17,'#a8a898');D.r(18,11,3,10,'#9a9a8a');D.r(9,3,6,2,'#b8b8a8');D.r(2,20,20,2,'#7a7a6e');D.p(11,8,'#5a8a3a');D.p(19,14,'#5a8a3a');break;
+ case'tower':D.r(8,3,8,19,'#a8a8b4');D.r(7,2,10,2,'#5a5a8a');D.r(9,0,6,2,'#5a5a8a');D.r(11,7,2,3,'#3a3a46');D.r(11,13,2,3,'#3a3a46');D.r(10,19,4,3,'#3a2a20');D.p(12,0,'#ffe04a');D.r(7,21,10,1,'#7a7a86');break;
+ case'volcano':for(let y=0;y<16;y++){const w=8+y;D.r(12-(w>>1),6+y,w,1,'#5a4a48')}D.r(9,5,6,2,'#ff6a2a');D.r(10,6,4,1,'#ffe07a');D.line(11,7,8,14,'#ff6a2a');D.ell(14,2,2,1,'#9a9aa6');D.ell(10,1,2,1,'#b8b8c4');break;
+ case'tisland':D.ell(12,18,11,5,'#ead69a');for(let y=6;y<17;y++)D.p(9+Math.round(Math.sin(y/3)),y,'#a07040');[[3,7],[15,7],[9,3],[5,11],[14,11]].forEach(([x,y])=>D.line(9,7,x,y,'#3fa04a'));D.line(15,15,19,19,'#e2302a');D.line(19,15,15,19,'#e2302a');break;
+ }})))}
+
 function enemySpr(k,f,left){return S_('e'+k+f+(left?'L':''),()=>left?flip(enemySpr(k,f,false)):enemyBase(k,f))}
 
 // アイコン
@@ -500,7 +526,8 @@ const SHOPS={general:{n:'雑貨屋',roof:'#c8463c',wall:'#f0e0c0',icon:'bread'},
  carpenter:{n:'大工の工房',roof:'#8a5a30',wall:'#e8c89a',icon:'hammer'},bank:{n:'銀行',roof:'#3d7a5a',wall:'#ece6d8',icon:'coin'},
  ranch:{n:'牧場',roof:'#b0392b',wall:'#f4f0e6',icon:'egg'},fish:{n:'釣具屋',roof:'#2e6fb0',wall:'#e6eef4',icon:'aji'},
  armor:{n:'防具屋',roof:'#6a3a8a',wall:'#e8e0f0',icon:'iron_b'},weapon:{n:'武器屋',roof:'#8a2a2a',wall:'#e0d0c0',icon:'w_iron'},
- tools:{n:'道具屋',roof:'#2a8a6a',wall:'#e8f0e0',icon:'potion'},ferry:{n:'渡し船',roof:'#2a4a8a',wall:'#f0f0e8',icon:'anchor'},merchant:{n:'行商人'}};
+ tools:{n:'道具屋',roof:'#2a8a6a',wall:'#e8f0e0',icon:'potion'},ferry:{n:'渡し船',roof:'#2a4a8a',wall:'#f0f0e8',icon:'anchor'},
+ guild:{n:'冒険者ギルド',roof:'#7a5a2a',wall:'#e8dcc0',icon:'b_long'},inn:{n:'宿屋',roof:'#3a6a9a',wall:'#f0e8d8',icon:'bed'},merchant:{n:'行商人'}};
 const SHOPBUY={general:CROPS.filter(c=>c.id!=='starfruit').map(c=>c.id+'_s').concat(['bread','acorn']),smith:['shovel','stone','copper_ore','iron_ore','anvil','w_wood','w_copper','cloth_h','cloth_b','cloth_f'],
  carpenter:['wood','stone','fiber','fl_wood','fl_stone','fl_path','fl_brick','bridge','fill','fence','wall_wood','wall_stone','door','chest','bin','bench','bed','table','chair','rug','pot','sign','torch','lamp','stove','anvil','furnace','smoker','keg','press','hive','sprinkler','sprinkler2'],
  ranch:['a_chicken','a_sheep','a_cow'],fish:['rod','bait'],
@@ -512,18 +539,23 @@ const MERCH_POOL=['starfruit_s','grape_s','a_luck','a_wind','a_lantern','a_merch
 const ADEF={chicken:{n:'ニワトリ',prod:'egg',every:1},cow:{n:'ウシ',prod:'milk',every:1},sheep:{n:'ヒツジ',prod:'wool',every:2}};
 const ANAMES=['ピヨ','コッコ','モー','ハナ','メェ','ユキ','モカ','ゴマ','チャチャ','ぽぽ','マロン','ココア','しらたま','きなこ'];
 const NPCD=[
- {n:'ハルト',town:0,hair:'#3b2a20',skin:'#f2c9a0',shirt:'#3a7bd5',pants:'#2c3e50',fav:'fish',lines:['今日も釣り日和だね！','マグロは島の外側の深い海にいるらしいよ。','夜にしか釣れない魚もいるんだって。']},
- {n:'ミオ',town:0,hair:'#e8a33a',skin:'#f8d8b8',shirt:'#e85a8a',pants:'#5a3a7a',fav:'forage',lines:['お花っていいよね。','西の森の奥にはキノコや薬草がたくさん！','浜辺で貝がらを拾うのが好き！']},
- {n:'ゲンさん',town:0,hair:'#9a9a9a',skin:'#e8b890',shirt:'#6a4a2a',pants:'#3a3a3a',fav:'ore',cap:'#c0392b',lines:['北の山にはいい鉱石が眠っとる。','その先の雪原にはミスリルがあるらしいぞ。','炉で鉱石を溶かせば延べ棒になるぞい。']},
- {n:'サクラ',town:0,hair:'#f2a0b8',skin:'#f8d8c0',shirt:'#f6f0e0',pants:'#7a9a4a',fav:'crop',lines:['畑は毎日の水やりが大事よ。','雨の日は水やりしなくていいから楽ね。','樽に野菜を入れるとジュースになるの。高く売れるわよ！']},
- {n:'ツバキ',town:0,hair:'#2a2030',skin:'#f2d0b0',shirt:'#8a2a4a',pants:'#2a2a3a',fav:'artisan',lines:['相場をよく見て売ると儲かるわよ。','銀行に預けると毎日利息がつくの。','7日ごとにお祭りがあるのよ。売りどきね！']},
- {n:'ポン太',town:0,hair:'#6a3a1a',skin:'#f2c090',shirt:'#f2a020',pants:'#4a5a2a',fav:'food',lines:['お腹すいたなぁ…','かまどがあれば料理ができるんだよ！','豪華定食、一度でいいから食べてみたい！']},
- {n:'リン',town:0,hair:'#3a5ad0',skin:'#f8d8b8',shirt:'#4ab08a',pants:'#2a3a5a',fav:'animal',lines:['ニワトリかわいいよね！','動物は毎日なでてあげると喜ぶよ。','牧場でウシやヒツジも買えるんだよ。']},
- {n:'ソウ',town:0,hair:'#1a1a1a',skin:'#e8c098',shirt:'#5a5a6a',pants:'#3a2a2a',fav:'craft',cap:'#3a7a5a',lines:['好きな場所に家を建てていいんだって。','橋を作れば湖の向こうにも行けるよ。','ワープ石を置けば、遠くの拠点にも一瞬だよ。']},
- {n:'カイ',town:1,hair:'#2a1a10',skin:'#d8a070',shirt:'#f6f6f6',pants:'#2a4a8a',cap:'#2a4a8a',fav:'fish',lines:['船に乗れば火山島や宝島に行けるぜ。','火山島のてっぺんにはドラゴンが住んでるって噂だ…','嵐の日は珍しい魚がよく釣れるんだ。']},
- {n:'アカネ',town:1,hair:'#c0302a',skin:'#f8d8c0',shirt:'#6a3a8a',pants:'#3a2a4a',fav:'equip',lines:['防具をそろえれば魔物も怖くないわ。','溶岩ゴーレムの落とす石で、すごい防具が作れるの。','アクセサリーは2つまで着けられるわよ。']},
- {n:'トビ',town:1,hair:'#5a4a2a',skin:'#f2c9a0',shirt:'#3a8a5a',pants:'#5a4a3a',fav:'monster',lines:['夜の野原や森は魔物が出るから気をつけて。','たいまつやランプの近くには魔物が寄ってこないんだ。','遺跡の宝箱は、ときどき中身が復活するらしいよ。']},
- {n:'おばば',town:1,hair:'#e8e8e8',skin:'#e0b090',shirt:'#7a5a8a',pants:'#4a3a4a',fav:'forage',lines:['薬草とスライムゼリーで回復薬が作れるぞい。','流れ星が落ちたら、急いで拾いに行くんじゃ。','南西の沼には金のカエルがいるとか…']}];
+ {n:'ハルト',m:'town',hair:'#3b2a20',skin:'#f2c9a0',shirt:'#3a7bd5',pants:'#2c3e50',fav:'fish',lines:['今日も釣り日和だね！','マグロは外海の深いところにいるらしいよ。','夜にしか釣れない魚もいるんだって。']},
+ {n:'ミオ',m:'town',hair:'#e8a33a',skin:'#f8d8b8',shirt:'#e85a8a',pants:'#5a3a7a',fav:'forage',lines:['お花っていいよね。','西の「ささやきの森」にはキノコや薬草がたくさん！','浜辺で貝がらを拾うのが好き！']},
+ {n:'ゲンさん',m:'town',hair:'#9a9a9a',skin:'#e8b890',shirt:'#6a4a2a',pants:'#3a3a3a',fav:'ore',cap:'#c0392b',lines:['北の岩山や岩窟にはいい鉱石が眠っとる。','雪原にはミスリルがあるらしいぞ。','炉で鉱石を溶かせば延べ棒になるぞい。']},
+ {n:'サクラ',m:'town',hair:'#f2a0b8',skin:'#f8d8c0',shirt:'#f6f0e0',pants:'#7a9a4a',fav:'crop',lines:['畑は毎日の水やりが大事よ。','雨の日は水やりしなくていいから楽ね。','樽に野菜を入れるとジュースになるの。高く売れるわよ！']},
+ {n:'ツバキ',m:'town',hair:'#2a2030',skin:'#f2d0b0',shirt:'#8a2a4a',pants:'#2a2a3a',fav:'artisan',lines:['相場をよく見て売ると儲かるわよ。','銀行に預けると毎日利息がつくの。','7日ごとにお祭りがあるのよ。売りどきね！']},
+ {n:'ポン太',m:'town',hair:'#6a3a1a',skin:'#f2c090',shirt:'#f2a020',pants:'#4a5a2a',fav:'food',lines:['お腹すいたなぁ…','かまどがあれば料理ができるんだよ！','豪華定食、一度でいいから食べてみたい！']},
+ {n:'リン',m:'town',hair:'#3a5ad0',skin:'#f8d8b8',shirt:'#4ab08a',pants:'#2a3a5a',fav:'animal',lines:['ニワトリかわいいよね！','動物は毎日なでてあげると喜ぶよ。','牧場でウシやヒツジも買えるんだよ。']},
+ {n:'ソウ',m:'town',hair:'#1a1a1a',skin:'#e8c098',shirt:'#5a5a6a',pants:'#3a2a2a',fav:'craft',cap:'#3a7a5a',lines:['家のまわりなら好きなように建物を建てていいんだって。','ワールドマップを歩けば、いろんな場所に行けるよ。','ワープ石を置けば、遠くの拠点にも一瞬だよ。']},
+ {n:'カイ',m:'port',hair:'#2a1a10',skin:'#d8a070',shirt:'#f6f6f6',pants:'#2a4a8a',cap:'#2a4a8a',fav:'fish',lines:['船に乗ればほのお島やたから島に行けるぜ。','ほのお島のてっぺんにはドラゴンが住んでるって噂だ…','嵐の日は珍しい魚がよく釣れるんだ。']},
+ {n:'アカネ',m:'port',hair:'#c0302a',skin:'#f8d8c0',shirt:'#6a3a8a',pants:'#3a2a4a',fav:'equip',lines:['防具をそろえれば魔物も怖くないわ。','溶岩ゴーレムの落とす石で、すごい防具が作れるの。','アクセサリーは2つまで着けられるわよ。']},
+ {n:'トビ',m:'port',hair:'#5a4a2a',skin:'#f2c9a0',shirt:'#3a8a5a',pants:'#5a4a3a',fav:'monster',lines:['夜の野原や森は魔物が出るから気をつけて。','たいまつやランプの近くには魔物が寄ってこないんだ。','遺跡の宝箱は、ときどき中身が復活するらしいよ。']},
+ {n:'おばば',m:'port',hair:'#e8e8e8',skin:'#e0b090',shirt:'#7a5a8a',pants:'#4a3a4a',fav:'forage',lines:['薬草とスライムゼリーで回復薬が作れるぞい。','流れ星が落ちたら、急いで拾いに行くんじゃ。','「どくどく沼」には金のカエルがいるとか…']},
+ {n:'アステル王',m:'castle',king:1,st:{x:21,y:9},hair:'#e8e0d0',skin:'#f2c9a0',shirt:'#c0302a',pants:'#8a2a2a',cap:'#f2c94c',fav:'equip',lines:[]},
+ {n:'門番ガルド',m:'castle',st:{x:19,y:35},hair:'#3a2a1a',skin:'#e8b890',shirt:'#8a8a96',pants:'#4a4a56',cap:'#a3a8b0',fav:'food',lines:['ここはアステル城だ。','王様は勇気ある者の頼みを待っておられる。','城の宿屋に泊まれば、どこからでも一休みできるぞ。']},
+ {n:'門番ロイ',m:'castle',st:{x:24,y:35},hair:'#8a5a2a',skin:'#f2c9a0',shirt:'#8a8a96',pants:'#4a4a56',cap:'#a3a8b0',fav:'food',lines:['怪しい者ではないな？よし、通れ。','冒険者ギルドで仲間を雇えるぞ。','星見の塔は手ごわいと聞く。']},
+ {n:'学者エマ',m:'castle',hair:'#5a3a2a',skin:'#f8d8c0',shirt:'#3a5a8a',pants:'#2a2a3a',fav:'ore',lines:['星見の塔には昔の宝が眠っているらしいわ。','北の岩窟は奥ほど珍しい鉱石があるの。','古の遺跡は、かつての王国の跡なのよ。']},
+ {n:'メイドのルル',m:'castle',hair:'#2a1a1a',skin:'#f8e0c8',shirt:'#2a2a3a',pants:'#f4f4f4',fav:'crop',lines:['お城の庭のお花、きれいでしょう？','王様は甘いものがお好きなの。','宿屋のベッドはふかふかですよ。']}];
 const REQ_POOL=[['wood',1],['stone',1],['fiber',1],['turnip',1],['carrot',1],['berry',1],['mushroom',1],['flower',1],['shell',1],['herb',1],['slime',2],['potato',2],['funa',2],['aji',2],['copper_ore',3],
  ['tomato',3],['bone',4],['koi',4],['saba',4],['c_fish',4],['iron_ore',6],['egg',6],['copper_bar',6],['c_soup',6],['fur',6],['straw',7],['corn',7],['milk',8],['honey',8],['sting',8],['iron_bar',9],['pumpkin',9],['potion',9],['cheese',10],['gold_bar',12],['melon',12],['lavastone',14],['mithril_ore',14]];
 const NEWS={crop:['都会で野菜ブーム！作物が高値に','野菜が大豊作…作物が値下がり'],fish:['お寿司屋さんが大量注文！魚が高値に','漁獲量が多すぎて魚が値下がり'],
@@ -541,8 +573,15 @@ const EN={slime:{n:'スライム',hp:20,atk:6,sp:22,gold:[2,8],drops:[['slime',0
  golem:{n:'溶岩ゴーレム',hp:220,atk:38,sp:22,gold:[60,140],drops:[['lavastone',0.8,1,3],['firecrystal',0.2,1,1]]},
  dragon:{n:'ドラゴン',hp:2500,atk:55,sp:28,boss:1,fly:1,gold:[8000,8000],drops:[['dscale',1,4,6],['dheart',1,1,1]]}};
 const ENSPR={};function enSpr(k){return ENSPR[k]||(ENSPR[k]=charSprites(EN[k].pal))}
+const CLS={sword:{n:'剣士',d:'近くの魔物を剣で攻撃する。頼れる前衛',atk:9,range:22,cd:0.8,fee:3000,pal:{hair:'#6a3a1a',skin:'#f2c9a0',shirt:'#4a6aa8',pants:'#3a3a46',cap:'#a3a8b0'}},
+ mage:{n:'魔法使い',d:'離れた魔物に炎の魔法を撃つ',atk:12,range:100,cd:1.5,fee:5000,shot:'fire',pal:{hair:'#e8e0f0',skin:'#f8d8c0',shirt:'#6a3a9a',pants:'#3a2a5a',cap:'#4a2a7a'}},
+ healer:{n:'癒し手',d:'あなたのHPが減ると回復してくれる',atk:4,range:20,cd:1.2,heal:10,fee:4000,pal:{hair:'#f2c94c',skin:'#f8e0c8',shirt:'#f4f4f4',pants:'#c8d8e8'}},
+ archer:{n:'弓使い',d:'遠くの魔物を矢で射抜く',atk:10,range:110,cd:1.1,fee:4000,shot:'arrow',pal:{hair:'#3a5a2a',skin:'#e8c098',shirt:'#3a7a4a',pants:'#5a4a3a',cap:'#2a5a3a'}}};
+const PNAMES=['アル','ベル','シオン','ニナ','ロカ','ユウ','ミア','カイト','ルナ','テオ','サラ','ジン'];
+const RANKS=['旅人','見習い騎士','騎士','騎士隊長','聖騎士','英雄','伝説の英雄'];
 
-let seed,ground,wet,pf,gv,obj,B,inv,sel,pl,day,time,weather,mk_,mkPrev,news,ani,npcs,drops,explored,TOWNS,DOCKS,LAIR,ev;
+let seed,ground,wet,pf,gv,obj,B,inv,sel,pl,day,time,weather,mk_,mkPrev,news,ani,npcs,drops,explored,TOWNS,ev;
+let MAPS={},cur='home',CM=null,lockKey=null,LMPOS={};
 let paused=false,dialogOpen=false,panelOpen=false,fading=false,anim=0,swing=0,actCd=0,lastTool=false,dirtyHot=true,fishS=null,flashT=0;
 const parts=[],mons=[],shots=[];
 let ST={def:0,atk:0,spd:0,luck:0,hp:0,en:0,light:0,regen:0,sell:0,fish:0,mag:0};
@@ -550,88 +589,152 @@ const idx=(x,y)=>y*W+x,inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
 const now=()=>day*1440+time;
 const NATURAL=[2,3,6,10,13,14,15];
 const TILLABLE=[2,3,4,10,13,14,15];
+const SAFEK=['over','town','castle','home','port'];
+const FIELDS=['plains','forest','crag','snow','swamp','desert','ruinsA'];
 function newPlayer(){return{x:0,y:0,dir:0,walk:0,moving:false,money:500,bank:0,en:100,enMax:100,hp:100,hpMax:100,water:20,lv:{hoe:0,can:0,axe:0,pick:0,rod:0},
- stats:{earned:0,fish:0,crops:0,ore:0,trees:0,shipped:0,lotto:0,req:0,kills:0,boss:0,chests:0,treasure:0},home:null,run:false,eq:{head:null,body:null,feet:null,acc1:null,acc2:null},bag:0,maps:[],bossDay:1,iframe:0,hurtT:9,atkCd:0}}
+ stats:{earned:0,fish:0,crops:0,ore:0,trees:0,shipped:0,lotto:0,req:0,kills:0,boss:0,chests:0,treasure:0},home:null,run:false,eq:{head:null,body:null,feet:null,acc1:null,acc2:null},bag:0,maps:[],bossDay:1,iframe:0,hurtT:9,atkCd:0,
+ party:[],royal:null,rank:0,visited:{},trail:[]}}
 const canCap=()=>20+pl.lv.can*15;
 function inTown(tx,ty,pad){pad=pad||0;for(const t of TOWNS)if(tx>=t.x0-pad&&tx<=t.x1+pad&&ty>=t.y0-pad&&ty<=t.y1+pad)return true;return false}
 
 // ================= ワールド生成 =================
-function genWorld(s){
- seed=s;ground=new Uint8Array(W*H);wet=new Uint8Array(W*H);pf=new Uint8Array(W*H);explored=new Uint8Array(W*H);obj=new Array(W*H).fill(null);B=[];TOWNS=[];DOCKS={};
- const R=mulberry32(s);
- const ISL=[{x:292,y:80,r:22,k:'volcano'},{x:30,y:290,r:14,k:'treasure'},{x:296,y:282,r:10,k:'small'},{x:22,y:40,r:9,k:'small'}];
- const islAt=new Int8Array(W*H).fill(-1);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);const dx=(x-150)/135,dy=(y-152)/135,d=dx*dx+dy*dy;
-  let e=fbm(x/46,y/46,s)*0.75+0.55-d*0.95;
-  for(let k=0;k<ISL.length;k++){const I_=ISL[k];const di=Math.hypot(x-I_.x,y-I_.y)/I_.r;if(di<1.6){const e2=0.62-di*di*0.5+(fbm(x/9,y/9,s+40+k)-0.5)*0.25;if(e2>e){e=e2;islAt[i]=k}}}
-  let g;if(e<0.08)g=0;else if(e<0.17)g=1;else if(e<0.22)g=2;else g=3;
-  if(g===3){const isl=islAt[i];
-   if(isl>=0){const I_=ISL[isl];if(I_.k==='volcano'){g=16;const di=Math.hypot(x-I_.x,y-I_.y);if(di>5&&di<I_.r*0.75&&fbm(x/6,y/6,s+50)>0.6)g=17}else if(fbm(x/10,y/10,s+60)>0.6)g=10}
-   else{const nx=x/W,ny=y/H,n1=fbm(x/30,y/30,s+5),n3=fbm(x/26,y/26,s+7);
-    if(ny+(n1-0.5)*0.12<0.2)g=13;
-    else if(ny+(n1-0.5)*0.14<0.35)g=fbm(x/12,y/12,s+21)>0.64?3:6;
+function newMap(id,n,kind,w,h,extra){const m=Object.assign({id,n,kind,w,h,ground:new Uint8Array(w*h),wet:new Uint8Array(w*h),pf:new Uint8Array(w*h),obj:new Array(w*h).fill(null),ex:new Uint8Array(w*h),B:[],towns:[],npcs:[],ani:[],drops:[]},extra||{});MAPS[id]=m;return m}
+function setMap(id){const m=MAPS[id];cur=id;CM=m;W=m.w;H=m.h;ground=m.ground;wet=m.wet;pf=m.pf;obj=m.obj;explored=m.ex;B=m.B;TOWNS=m.towns;npcs=m.npcs;ani=m.ani;drops=m.drops;
+ if(!m.gv){m.gv=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)m.gv[y*W+x]=(hash2(x,y,77)*4)|0}gv=m.gv}
+function withMap(id,fn){const back=cur;setMap(id);try{return fn()}finally{setMap(back)}}
+function addB(k,x,y){const b=B.length;B.push({k,x,y,w:5,h:3});for(let yy=y;yy<y+3;yy++)for(let xx=x;xx<x+5;xx++)obj[idx(xx,yy)]={t:'bld',b,door:(yy===y+2&&xx===x+2)?1:0}}
+function natObj(g,R,deep){const r=R();
+ if(g===3){if(r<0.035)return{t:'tree',v:(R()*3)|0};if(r<0.075)return{t:'weed',v:(R()*2)|0};if(r<0.09)return{t:'flower',v:(R()*5)|0};if(r<0.097)return{t:'bush',v:1};if(r<0.105)return{t:'rock'};return null}
+ if(g===10){if(r<0.3)return{t:'tree',v:(R()*2)|0};if(r<0.33)return{t:'mushroom'};if(r<0.35)return{t:'herb'};if(r<0.38)return{t:'weed',v:1};if(r<0.39)return{t:'bush',v:1};return null}
+ if(g===6){if(r<0.12)return{t:'rock',v:(R()*2)|0};if(r<0.15)return{t:'ore_copper',v:(R()*2)|0};if(r<0.165+deep*0.02)return{t:'ore_iron'};if(r<0.17+deep*0.03)return{t:'ore_gold'};if(r<0.173+deep*0.025)return{t:'ore_gem'};return null}
+ if(g===13){if(r<0.08)return{t:'pine'};if(r<0.12)return{t:'rock',v:1};if(r<0.135)return{t:'ore_mithril'};if(r<0.145)return{t:'ore_iron'};if(r<0.15)return{t:'ore_gem'};return null}
+ if(g===14){if(r<0.03)return{t:'cactus'};if(r<0.05)return{t:'rock'};if(r<0.056)return{t:'ore_gold'};if(r<0.06)return{t:'palm'};return null}
+ if(g===15){if(r<0.08)return{t:'deadtree'};if(r<0.13)return{t:'herb'};if(r<0.16)return{t:'mushroom'};if(r<0.2)return{t:'weed',v:1};return null}
+ if(g===16){if(r<0.07)return{t:'rock',v:1};if(r<0.11)return{t:'ore_fire'};if(r<0.12)return{t:'ore_gold'};return null}
+ if(g===2){if(r<0.02)return{t:'shell'};if(r<0.03)return{t:'palm'};return null}
+ return null}
+function ruinAt(R,cx,cy,sz,tier){for(let y=cy-sz;y<=cy+sz;y++)for(let x=cx-sz;x<=cx+sz;x++){if(!inb(x,y))continue;const i=idx(x,y);if(isWater(ground[i])||ground[i]===17||ground[i]===22)continue;ground[i]=19;obj[i]=null;
+  const edge=Math.abs(x-cx)===sz||Math.abs(y-cy)===sz;if(edge&&R()<0.6&&x!==cx&&y!==cy)obj[i]={t:'ruin',v:(R()*3)|0,fixed:1};else if(!edge&&R()<0.05)obj[i]={t:'ruin',v:(R()*3)|0,fixed:1}}
+ const n=1+(R()<0.5?1:0);for(let k=0;k<n;k++){const x=cx+Math.floor(R()*(sz*2-1))-sz+1,y=cy+Math.floor(R()*(sz*2-1))-sz+1;if(inb(x,y)&&ground[idx(x,y)]===19)obj[idx(x,y)]={t:'tchest',v:0,tier,fixed:1}}}
+function clearAround(x,y,r,g){for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++)if(inb(xx,yy)){const i=idx(xx,yy);if(!obj[i]||obj[i].t!=='bld')obj[i]=null;if(g!=null&&(isWater(ground[i])||ground[i]===17||ground[i]===22||ground[i]===20))ground[i]=g}}
+function edgeTrees(R,keep){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);if(ground[i]!==3||obj[i]||keep(x,y))continue;const b=Math.min(x,y,W-1-x,H-1-y);if((b<3&&R()<0.45)||R()<0.02)obj[i]={t:'tree',v:(R()*3)|0}}}
+const LMDEF=[['town','のびのび町','town',45,46],['castle','アステル城','castle',45,36],['home','わが家','home',37,54],['plains','そよかぜ平原','plains',55,55],['port','みなと町','port',45,70],
+ ['forest','ささやきの森','forest',14,48],['crag','北の岩山','crag',30,27],['mine','北の岩窟','cave',60,25],['snow','白銀の雪原','snow',45,11],['swamp','どくどく沼','swamp',20,70],
+ ['desert','ゆらめき砂漠','desert',70,66],['ruinsA','古の遺跡','ruins',68,42],['tower','星見の塔','tower',22,36],['volcano','ほのお島','volcano',81,18],['treasure','たから島','tisland',9,82]];
+function genOver(){newMap('over','ワールドマップ','over',90,90);setMap('over');const s=seed;
+ const ISL=[{x:81,y:18,r:7,k:'volcano'},{x:9,y:82,r:6,k:'treasure'},{x:82,y:80,r:4,k:'small'}];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);const dx=(x-45)/40,dy=(y-47)/40,d=dx*dx+dy*dy;let e=fbm(x/16,y/16,s)*0.7+0.55-d*0.95,isl=-1;
+  for(let k=0;k<ISL.length;k++){const I_=ISL[k];const di=Math.hypot(x-I_.x,y-I_.y)/I_.r;if(di<1.6){const e2=0.62-di*di*0.5+(fbm(x/5,y/5,s+40+k)-0.5)*0.2;if(e2>e){e=e2;isl=k}}}
+  let g=e<0.08?0:e<0.17?1:e<0.21?2:3;
+  if(g===3){if(isl>=0){if(ISL[isl].k==='volcano'){g=16;if(Math.hypot(x-ISL[isl].x,y-ISL[isl].y)<2.5)g=17}else g=fbm(x/4,y/4,s+60)>0.55?10:3}
+   else{const nx=x/90,ny=y/90,n1=fbm(x/10,y/10,s+5),n3=fbm(x/9,y/9,s+7);
+    if(ny+(n1-0.5)*0.12<0.19)g=fbm(x/5,y/5,s+31)>0.66?20:13;
+    else if(ny+(n1-0.5)*0.14<0.34)g=fbm(x/4,y/4,s+21)>0.6?3:20;
     else if((nx-0.6)+(ny-0.55)+(n3-0.5)*0.2>0.08&&nx>0.52&&ny>0.48)g=14;
     else if((0.4-nx)+(ny-0.66)+(n3-0.5)*0.2>0.06&&nx<0.46&&ny>0.6)g=15;
-    else{const f=fbm(x/34,y/34,s+3)*0.7+(1-nx/0.34)*0.45;if(f>0.64||fbm(x/18,y/18,s+33)>0.72)g=10}
-    const dc=Math.hypot(x-CX,y-CY);const l=fbm(x/16,y/16,s+9);
-    if(g===15&&l>0.6&&dc>26)g=18;else if(g!==6&&g!==13&&g!==14&&l>0.73&&dc>26)g=11}}
+    else{const f=fbm(x/12,y/12,s+3)*0.7+(1-nx/0.34)*0.45;if(f>0.64||fbm(x/6,y/6,s+33)>0.72)g=10}
+    if((g===3||g===10)&&fbm(x/6,y/6,s+9)>0.76&&Math.hypot(x-45,y-46)>8)g=11}}
   ground[i]=g}
- const plaza=(x0,y0,x1,y1)=>{for(let y=y0-3;y<=y1+3;y++)for(let x=x0-3;x<=x1+3;x++)if(inb(x,y))ground[idx(x,y)]=(x>=x0&&x<=x1&&y>=y0&&y<=y1)?9:3};
- plaza(CX-17,CY-11,CX+12,CY+7);TOWNS.push({n:'のびのび町',x0:CX-17,y0:CY-11,x1:CX+12,y1:CY+7,cx:CX-2,cy:CY+1});
- let py=0;for(let y=CY+50;y<H-6;y++){const g0=ground[idx(CX-2,y)];if((g0===0||g0===1)&&!isWater(ground[idx(CX-2,y-1)])){py=y-1;break}}if(!py)py=CY+100;
- plaza(CX-17,py-10,CX+14,py-1);TOWNS.push({n:'みなと町',x0:CX-17,y0:py-10,x1:CX+14,y1:py-1,cx:CX-2,cy:py-4});
- const road=(x,y)=>{if(!inb(x,y))return;const i=idx(x,y),g=ground[i];if(g===3||g===10||g===2||g===6||g===13||g===14||g===15)ground[i]=4};
- for(let x=4;x<W-4;x++){road(x,CY-1);road(x,CY)}
- for(let y=4;y<H-4;y++){road(CX-3,y);road(CX-2,y)}
- const HX=CX-10,HY=CY+17;
- for(let y=CY+11;y<=CY+27;y++)for(let x=CX-22;x<=CX+6;x++){const i=idx(x,y);if(ground[i]!==4)ground[i]=3}
- const dockFor=(k,dirx,diry)=>{const I_=ISL[k];let x=I_.x,y=I_.y,lx=x,ly=y;for(let s2=0;s2<60;s2++){x+=dirx;y+=diry;if(!inb(x,y))break;if(isWater(ground[idx(x,y)]))break;lx=x;ly=y}
-  return{x:lx-dirx,y:ly-diry,dx:lx,dy:ly}};
- const dv=dockFor(0,-1,0),dkt=dockFor(1,1,0);
- for(const d of[dv,dkt])for(let yy=d.y-1;yy<=d.y+1;yy++)for(let xx=Math.min(d.x,d.dx)-1;xx<=Math.max(d.x,d.dx)+1;xx++)if(inb(xx,yy)&&ground[idx(xx,yy)]===17)ground[idx(xx,yy)]=16;
- LAIR={x:ISL[0].x,y:ISL[0].y};for(let yy=-5;yy<=5;yy++)for(let xx=-5;xx<=5;xx++){const i=idx(LAIR.x+xx,LAIR.y+yy);if(xx*xx+yy*yy<=25)ground[i]=19}
- for(let k=0;k<40;k++){const a=k/40*6.28;const x=Math.round(LAIR.x+Math.cos(a)*7),y=Math.round(LAIR.y+Math.sin(a)*7);if(inb(x,y)&&ground[idx(x,y)]!==17&&!isWater(ground[idx(x,y)]))ground[idx(x,y)]=16}
- // 火山の巣から船着き場への道
- {let x=dv.x,y=dv.y;for(let k=0;k<80&&(x!==LAIR.x||y!==LAIR.y);k++){if(x!==LAIR.x)x+=Math.sign(LAIR.x-x);else y+=Math.sign(LAIR.y-y);for(const[ax,ay]of[[x,y],[x,y+1]])if(inb(ax,ay)&&ground[idx(ax,ay)]===17)ground[idx(ax,ay)]=16}}
- for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=idx(x,y),g=ground[i],r=R();
-  if(inTown(x,y,4)||(x>=CX-22&&x<=CX+6&&y>=CY+11&&y<=CY+27))continue;let o=null;
-  if(g===3){if(r<0.035)o={t:'tree',v:(R()*3)|0};else if(r<0.075)o={t:'weed',v:(R()*2)|0};else if(r<0.09)o={t:'flower',v:(R()*5)|0};else if(r<0.097)o={t:'bush',v:1};else if(r<0.105)o={t:'rock'}}
-  else if(g===10){if(r<0.3)o={t:'tree',v:(R()*2)|0};else if(r<0.33)o={t:'mushroom'};else if(r<0.35)o={t:'herb'};else if(r<0.38)o={t:'weed',v:1};else if(r<0.39)o={t:'bush',v:1}}
-  else if(g===6){const deep=1-y/(H*0.35);if(r<0.12)o={t:'rock',v:(R()*2)|0};else if(r<0.15)o={t:'ore_copper',v:(R()*2)|0};else if(r<0.165+deep*0.02)o={t:'ore_iron'};else if(r<0.17+deep*0.03)o={t:'ore_gold'};else if(r<0.173+deep*0.025)o={t:'ore_gem'}}
-  else if(g===13){if(r<0.08)o={t:'pine'};else if(r<0.12)o={t:'rock',v:1};else if(r<0.135)o={t:'ore_mithril'};else if(r<0.145)o={t:'ore_iron'};else if(r<0.15)o={t:'ore_gem'}}
-  else if(g===14){if(r<0.03)o={t:'cactus'};else if(r<0.05)o={t:'rock'};else if(r<0.056)o={t:'ore_gold'};else if(r<0.06)o={t:'palm'}}
-  else if(g===15){if(r<0.08)o={t:'deadtree'};else if(r<0.13)o={t:'herb'};else if(r<0.16)o={t:'mushroom'};else if(r<0.2)o={t:'weed',v:1}}
-  else if(g===16){if(r<0.07)o={t:'rock',v:1};else if(r<0.11)o={t:'ore_fire'};else if(r<0.12)o={t:'ore_gold'}}
-  else if(g===2){if(r<0.02)o={t:'shell'};else if(r<0.03)o={t:'palm'}}
-  obj[i]=o}
- const ruin=(cx,cy,sz,tier)=>{for(let y=cy-sz;y<=cy+sz;y++)for(let x=cx-sz;x<=cx+sz;x++){if(!inb(x,y))continue;const i=idx(x,y);if(isWater(ground[i])||ground[i]===17)continue;ground[i]=19;obj[i]=null;
-  const edge=Math.abs(x-cx)===sz||Math.abs(y-cy)===sz;if(edge&&R()<0.6&&!(x===cx||y===cy))obj[i]={t:'ruin',v:(R()*3)|0,fixed:1};else if(!edge&&R()<0.05)obj[i]={t:'ruin',v:(R()*3)|0,fixed:1}}
-  const n=1+(R()<0.5?1:0);for(let k=0;k<n;k++){const x=cx+Math.floor(R()*(sz*2-1))-sz+1,y=cy+Math.floor(R()*(sz*2-1))-sz+1;if(inb(x,y)&&!isWater(ground[idx(x,y)]))obj[idx(x,y)]={t:'tchest',v:0,tier,fixed:1}}};
- let made=0;for(let k=0;k<400&&made<16;k++){const x=20+Math.floor(R()*(W-40)),y=20+Math.floor(R()*(H-40));const g=ground[idx(x,y)];if(islAt[idx(x,y)]>=0||isWater(g)||g===4||inTown(x,y,30))continue;
-  if(Math.hypot(x-CX,y-CY)<35)continue;const tier=(g===13||g===14||g===15||g===6)?2:1;ruin(x,y,3+Math.floor(R()*3),tier);made++}
- ruin(ISL[1].x,ISL[1].y,4,3);ruin(ISL[1].x-6,ISL[1].y+5,2,3);ruin(ISL[2].x,ISL[2].y,2,2);
- for(let yy=-5;yy<=5;yy++)for(let xx=-5;xx<=5;xx++){const i=idx(LAIR.x+xx,LAIR.y+yy);if(obj[i]&&obj[i].t!=='tchest')obj[i]=null}
- obj[idx(LAIR.x,LAIR.y-4)]={t:'tchest',v:0,tier:3,fixed:1};
- const addB=(k,x,y)=>{const b=B.length;B.push({k,x,y,w:5,h:3});for(let yy=y;yy<y+3;yy++)for(let xx=x;xx<x+5;xx++)obj[idx(xx,yy)]={t:'bld',b,door:(yy===y+2&&xx===x+2)?1:0}};
+ let py=0;for(let y=56;y<88;y++){const g0=ground[idx(45,y)];if((g0===0||g0===1)&&!isWater(ground[idx(45,y-1)])){py=y-1;break}}if(!py)py=72;
+ const used=[];LMPOS={};
+ for(const[id,n,k,x0,y0]of LMDEF){let tx=x0,ty=id==='port'?py:y0;
+  if(id==='volcano'){tx=ISL[0].x;ty=ISL[0].y+3}else if(id==='treasure'){tx=ISL[1].x;ty=ISL[1].y}
+  else if(id!=='port'){let best=null;for(let r=0;r<16&&!best;r++)for(let yy=ty-r;yy<=ty+r&&!best;yy++)for(let xx=tx-r;xx<=tx+r;xx++){if(!inb(xx,yy))continue;const g=ground[idx(xx,yy)];
+    if(isWater(g)||g===17||(g===20&&id!=='mine'&&id!=='crag'))continue;if(used.some(u=>Math.abs(u[0]-xx)+Math.abs(u[1]-yy)<4))continue;best=[xx,yy];break}if(best){tx=best[0];ty=best[1]}}
+  used.push([tx,ty]);const i=idx(tx,ty);if(ground[i]===20||ground[i]===17||isWater(ground[i]))ground[i]=(id==='mine'||id==='crag')?6:id==='volcano'?16:3;
+  obj[i]={t:'lm',k,to:id,fixed:1};LMPOS[id]={x:tx,y:ty}}
+ const T0=LMPOS.town;const road=(x,y)=>{if(!inb(x,y))return;const i=idx(x,y);if(obj[i])return;if(isWater(ground[i]))ground[i]=12;else ground[i]=4};
+ for(const[id]of LMDEF){if(id==='town'||id==='volcano'||id==='treasure')continue;const p=LMPOS[id];let x=T0.x,y=T0.y;
+  if(Math.abs(p.y-y)>Math.abs(p.x-x)){while(y!==p.y){y+=Math.sign(p.y-y);road(x,y)}while(x!==p.x){x+=Math.sign(p.x-x);road(x,y)}}
+  else{while(x!==p.x){x+=Math.sign(p.x-x);road(x,y)}while(y!==p.y){y+=Math.sign(p.y-y);road(x,y)}}}}
+function genTown(){newMap('town','のびのび町','town',46,38,{edge:1});setMap('town');const R=mulberry32(seed+1);ground.fill(3);const CX=22,CY=18;
+ for(let y=CY-11;y<=CY+7;y++)for(let x=CX-17;x<=CX+12;x++)ground[idx(x,y)]=9;
+ for(let y=0;y<H;y++)for(const x of[CX-3,CX-2])if(ground[idx(x,y)]!==9)ground[idx(x,y)]=4;
+ for(let x=0;x<W;x++)for(const y of[CY-1,CY])if(ground[idx(x,y)]!==9)ground[idx(x,y)]=4;
+ TOWNS.push({x0:CX-17,y0:CY-11,x1:CX+12,y1:CY+7});
  addB('general',CX-15,CY-9);addB('smith',CX-8,CY-9);addB('carpenter',CX-1,CY-9);addB('bank',CX+6,CY-9);addB('ranch',CX-15,CY+2);addB('fish',CX-8,CY+2);
  for(let y=CY+2;y<=CY+4;y++)for(let x=CX+2;x<=CX+4;x++)ground[idx(x,y)]=11;
  [[CX-17,CY-11],[CX+12,CY-11],[CX-17,CY+7],[CX+12,CY+7],[CX-4,CY-3],[CX-1,CY+2],[CX+1,CY-3],[CX+6,CY+3]].forEach(([x,y])=>{obj[idx(x,y)]={t:'lamp',fixed:1}});
  [[CX+8,CY+2],[CX+10,CY+5],[CX-12,CY+6],[CX+5,CY-4]].forEach(([x,y])=>{obj[idx(x,y)]={t:'pot',fixed:1}});
  obj[idx(CX+10,CY+1)]={t:'warp',fixed:1,text:'のびのび町'};
- const PY=py;addB('armor',CX-16,PY-9);addB('weapon',CX-9,PY-9);addB('tools',CX,PY-9);addB('ferry',CX+7,PY-9);
- [[CX-17,PY-10],[CX+14,PY-10],[CX-17,PY-1],[CX+14,PY-1],[CX-5,PY-4],[CX+1,PY-4]].forEach(([x,y])=>{obj[idx(x,y)]={t:'lamp',fixed:1}});
- obj[idx(CX+12,PY-4)]={t:'warp',fixed:1,text:'みなと町'};
- for(let y=PY;y<PY+6;y++)for(let x=CX-3;x<=CX-2;x++){if(isWater(ground[idx(x,y)])||ground[idx(x,y)]===2)ground[idx(x,y)]=12;obj[idx(x,y)]=null}
- DOCKS.port={x:CX+9,y:PY-5};
- obj[idx(dv.dx,dv.dy)]={t:'dock',fixed:1};DOCKS.volcano={x:dv.x,y:dv.y};obj[idx(dv.x,dv.y)]=null;
- obj[idx(dkt.dx,dkt.dy)]={t:'dock',fixed:1};DOCKS.treasure={x:dkt.x,y:dkt.y};obj[idx(dkt.x,dkt.y)]=null;
+ edgeTrees(R,(x,y)=>ground[idx(x,y)]!==3);MAPS.town.entry={x:CX-2,y:H-2}}
+function genPort(){newMap('port','みなと町','port',46,34,{edge:1});setMap('port');const R=mulberry32(seed+2);ground.fill(3);const CX=22,PY=25;
+ for(let y=PY;y<H;y++)for(let x=0;x<W;x++)ground[idx(x,y)]=y===PY?2:y>=PY+5?0:1;
+ for(let y=13;y<=24;y++)for(let x=4;x<=37;x++)ground[idx(x,y)]=9;
+ for(let y=0;y<13;y++)for(const x of[CX-3,CX-2])ground[idx(x,y)]=4;
+ for(let y=PY;y<=PY+5;y++)for(const x of[CX-3,CX-2])ground[idx(x,y)]=12;
+ TOWNS.push({x0:4,y0:13,x1:37,y1:24});
+ addB('armor',6,16);addB('weapon',13,16);addB('tools',22,16);addB('ferry',29,16);
+ [[4,13],[37,13],[4,24],[37,24],[17,21],[23,21]].forEach(([x,y])=>{obj[idx(x,y)]={t:'lamp',fixed:1}});
+ obj[idx(35,20)]={t:'warp',fixed:1,text:'みなと町'};
+ edgeTrees(R,(x,y)=>y>=12||ground[idx(x,y)]!==3);MAPS.port.entry={x:CX-2,y:1};MAPS.port.arrive={x:31,y:19}}
+function genCastle(){newMap('castle','アステル城','castle',44,44,{edge:1});setMap('castle');const R=mulberry32(seed+3);ground.fill(3);
+ const x0=6,y0=4,x1=37,y1=36;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ground[idx(x,y)]=8;if((x===x0||x===x1||y===y0||y===y1)&&!(y===y1&&(x===21||x===22)))obj[idx(x,y)]={t:'wall_stone',fixed:1}}
+ for(let y=y1;y<H;y++)for(const x of[21,22])ground[idx(x,y)]=4;
+ for(let y=6;y<=16;y++)for(let x=14;x<=29;x++){if((x===14||x===29||y===6||y===16)&&!(y===16&&(x===21||x===22)))obj[idx(x,y)]={t:'wall_stone',fixed:1};else ground[idx(x,y)]=9}
+ for(let y=10;y<=15;y++)for(const x of[21,22])obj[idx(x,y)]={t:'rug',fixed:1};
+ [[17,8],[26,8]].forEach(([x,y])=>{obj[idx(x,y)]={t:'statue',fixed:1}});
+ [[15,7],[28,7],[7,5],[36,5],[7,35],[36,35],[18,26],[25,26]].forEach(([x,y])=>{obj[idx(x,y)]={t:'lamp',fixed:1}});
+ [[16,19],[27,19],[16,31],[27,31],[10,28],[33,28]].forEach(([x,y])=>{obj[idx(x,y)]={t:'pot',fixed:1}});
+ addB('guild',8,20);addB('inn',31,20);obj[idx(30,31)]={t:'warp',fixed:1,text:'アステル城'};
+ TOWNS.push({x0:7,y0:17,x1:36,y1:35});
+ edgeTrees(R,(x,y)=>x>=x0-1&&x<=x1+1&&y>=y0-1&&y<=y1+1||ground[idx(x,y)]!==3);MAPS.castle.entry={x:21,y:H-2}}
+function genHome(){newMap('home','わが家','home',50,40,{edge:1});setMap('home');const R=mulberry32(seed+4);ground.fill(3);const HX=24,HY=18;
+ for(let y=8;y<=11;y++)for(let x=36;x<=39;x++)ground[idx(x,y)]=11;
+ for(let y=HY+1;y<H;y++)ground[idx(HX,y)]=4;
  for(let y=HY-4;y<=HY;y++)for(let x=HX-3;x<=HX+3;x++){const i=idx(x,y);if(y===HY-4||y===HY||x===HX-3||x===HX+3)obj[i]={t:'wall_wood'};else{ground[i]=7;pf[i]=1}}
  obj[idx(HX,HY)]={t:'door',open:0};ground[idx(HX,HY)]=7;
  obj[idx(HX-2,HY-3)]={t:'bed'};obj[idx(HX+2,HY-3)]={t:'chest',items:Array(20).fill(null)};obj[idx(HX,HY-2)]={t:'rug'};obj[idx(HX+2,HY-1)]={t:'pot'};
  obj[idx(HX+2,HY+1)]={t:'bin',items:Array(20).fill(null)};obj[idx(HX-2,HY+1)]={t:'sign',text:'わが家'};obj[idx(HX+3,HY+2)]={t:'torch'};
- pl.home={x:HX-2,y:HY-3};pl.x=HX*T+8;pl.y=(HY+2)*T+12;pl.dir=1;
- calcGV()}
-function calcGV(){gv=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)gv[idx(x,y)]=(hash2(x,y,77)*4)|0}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);if(obj[i]||ground[i]!==3)continue;if(Math.abs(x-HX)<8&&y>HY-8&&y<HY+6)continue;const b=Math.min(x,y,W-1-x,H-1-y),r=R();
+  if(b<3&&r<0.4)obj[i]={t:'tree',v:(R()*3)|0};else if(r<0.02)obj[i]={t:'tree',v:(R()*3)|0};else if(r<0.05)obj[i]={t:'weed',v:(R()*2)|0};else if(r<0.06)obj[i]={t:'flower',v:(R()*5)|0};else if(r<0.065)obj[i]={t:'rock'}}
+ MAPS.home.entry={x:HX,y:H-2};pl.home={m:'home',x:HX-2,y:HY-3};pl.x=HX*T+8;pl.y=(HY+2)*T+12;pl.dir=1}
+function genField(id,n,gen,w,h){const island=gen==='volcano'||gen==='treasure';const m=newMap(id,n,island?'island':'field',w,h,{edge:!island,gen});setMap(id);
+ const s=(seed+id.charCodeAt(0)*131+id.length*17)|0;const R=mulberry32(s);const deep=gen==='crag'?0.8:0.3;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y),n1=fbm(x/12,y/12,s),n2=fbm(x/8,y/8,s+7);let g=3;
+  if(island){const d=Math.hypot((x-W/2)/(W/2),(y-H/2)/(H/2));const e=0.62-d*d*0.55+(n1-0.5)*0.3;g=e<0.1?0:e<0.18?1:e<0.23?2:(gen==='volcano'?16:(n2>0.6?10:3));
+   if(g===16&&d>0.18&&d<0.62&&fbm(x/6,y/6,s+50)>0.6)g=17}
+  else if(gen==='plains'){g=n1>0.64?10:3;if(n2>0.74)g=11}
+  else if(gen==='forest'){g=n1<0.33?3:10;if(n2>0.76)g=11}
+  else if(gen==='crag'){g=n1>0.66?3:6}
+  else if(gen==='snow'){g=n1>0.68?6:13}
+  else if(gen==='swamp'){g=n2>0.58?18:(n1<0.3?10:15)}
+  else if(gen==='desert'){g=n1>0.7?2:14}
+  else if(gen==='ruins'){g=n1>0.62?10:3}
+  ground[i]=g}
+ if(gen==='desert'){const cx=W/2|0,cy=H/2|0;for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const d=Math.hypot(x,y);const i=idx(cx+x,cy+y);if(d<3.5)ground[i]=11;else if(d<6)ground[i]=3}}
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=idx(x,y);obj[i]=natObj(ground[i],R,deep)}
+ if(gen==='desert'){for(let k=0;k<8;k++){const a=k/8*6.28;obj[idx(Math.round(W/2+Math.cos(a)*5),Math.round(H/2+Math.sin(a)*5))]={t:'palm'}}}
+ if(gen==='ruins'){ruinAt(R,W/2|0,H/2|0,8,2);ruinAt(R,W/2|0,H/2|0,4,2);ruinAt(R,10,12,3,1);ruinAt(R,W-11,14,3,2)}
+ else if(gen==='treasure'){ruinAt(R,W/2|0,H/2|0,5,3);ruinAt(R,(W/2|0)+8,(H/2|0)-7,2,3)}
+ else if(gen!=='volcano'){ruinAt(R,8+Math.floor(R()*(W-16)),6+Math.floor(R()*(H-20)),3,gen==='plains'?1:2)}
+ if(gen==='volcano'){const L={x:W/2|0,y:H/2|0};m.lair=L;for(let yy=-5;yy<=5;yy++)for(let xx=-5;xx<=5;xx++)if(xx*xx+yy*yy<=25){const i=idx(L.x+xx,L.y+yy);ground[i]=19;obj[i]=null}
+  for(let k=0;k<48;k++){const a=k/48*6.28;const i=idx(Math.round(L.x+Math.cos(a)*7),Math.round(L.y+Math.sin(a)*7));if(ground[i]===17)ground[i]=16}
+  obj[idx(L.x,L.y-4)]={t:'tchest',v:0,tier:3,fixed:1}}
+ if(island){const y=H/2|0;let x=W/2|0,lx=x;for(let k=0;k<W;k++){x--;if(x<1||isWater(ground[idx(x,y)]))break;lx=x}
+  for(let xx=lx;xx<=(W/2|0)-6;xx++)for(const yy of[y,y+1]){const i=idx(xx,yy);if(ground[i]===17)ground[i]=16;if(obj[i]&&!obj[i].fixed)obj[i]=null}
+  clearAround(lx+1,y,1);obj[idx(lx,y)]={t:'dock',fixed:1};m.dock={x:lx+1,y};m.entry=m.dock}
+ else{m.entry={x:W/2|0,y:H-2};clearAround(m.entry.x,m.entry.y,2,3)}}
+function genCave(id,n,gen,w,h,spawn){const m=newMap(id,n,'cave',w,h,{dark:1,spawn,gen});setMap(id);const s=(seed+id.length*977+w)|0;const R=mulberry32(s);const floor=gen==='tower'?19:21;
+ let a=new Uint8Array(W*H);for(let i=0;i<a.length;i++)a[i]=R()<(gen==='tower'?0.4:0.45)?1:0;const ex=W/2|0,ey=H-4;
+ for(let it=0;it<5;it++){const b=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(x<1||y<1||x>W-2||y>H-2){b[idx(x,y)]=1;continue}let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)c+=a[idx(x+dx,y+dy)];b[idx(x,y)]=c>=5?1:c<=3?0:a[idx(x,y)]}a=b}
+ for(let y=ey-3;y<=ey+1;y++)for(let x=ex-2;x<=ex+2;x++)a[idx(x,y)]=0;
+ const seen=new Uint8Array(W*H);const q=[idx(ex,ey)];seen[q[0]]=1;while(q.length){const i=q.pop();const x=i%W,y=(i/W)|0;for(const[dx,dy]of DV){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=idx(nx,ny);if(!seen[j]&&!a[j]){seen[j]=1;q.push(j)}}}
+ for(let i=0;i<a.length;i++)ground[i]=(a[i]||!seen[i])?22:floor;
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=idx(x,y);if(ground[i]!==floor)continue;if(Math.abs(x-ex)<3&&Math.abs(y-ey)<3)continue;let wn=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(ground[idx(x+dx,y+dy)]===22)wn++;const r=R(),dp=1-y/H;
+  if(gen==='tower'){if(r<0.008)obj[i]={t:'tchest',v:0,tier:3,fixed:1};else if(r<0.05)obj[i]={t:'ruin',v:(R()*3)|0,fixed:1};continue}
+  if(wn>=3&&r<0.2){const q2=R();obj[i]={t:q2<0.3?'ore_copper':q2<0.55?'ore_iron':q2<0.68+dp*0.08?'ore_gold':q2<0.85?'ore_mithril':q2<0.95?'ore_gem':'rock'}}
+  else if(r<0.03)obj[i]={t:'rock',v:(R()*2)|0};else if(r<0.04)obj[i]={t:'mushroom'};else if(r<0.044)obj[i]={t:'tchest',v:0,tier:2,fixed:1}}
+ obj[idx(ex,ey+1)]={t:'exitp',fixed:1};m.entry={x:ex,y:ey}}
+function genWorld(s){seed=s;MAPS={};genOver();genTown();genPort();genCastle();genHome();
+ genField('plains','そよかぜ平原','plains',64,56);genField('forest','ささやきの森','forest',64,64);genField('crag','北の岩山','crag',60,56);genField('snow','白銀の雪原','snow',64,56);
+ genField('swamp','どくどく沼','swamp',60,56);genField('desert','ゆらめき砂漠','desert',64,60);genField('ruinsA','古の遺跡','ruins',52,52);
+ genField('volcano','ほのお島','volcano',60,60);genField('treasure','たから島','treasure',52,52);
+ genCave('mine','北の岩窟','cave',56,56,['bat','slime','skeleton','bat']);genCave('tower','星見の塔','tower',44,44,['skeleton','bat','golem','skeleton']);
+ for(const id in LMPOS)MAPS[id].ow=LMPOS[id];
+ setMap('over');const H0=LMPOS.home;for(let y=H0.y-9;y<=H0.y+9;y++)for(let x=H0.x-9;x<=H0.x+9;x++)if(inb(x,y)&&Math.hypot(x-H0.x,y-H0.y)<9)explored[idx(x,y)]=1;
+ setMap('home')}
 
 // ================= インベントリ =================
 function held(){return inv[sel]}
@@ -696,7 +799,9 @@ function interact(tx,ty,dry){
  if(!inb(tx,ty))return null;const i=idx(tx,ty),o=obj[i];if(!o)return null;
  const hi=heldIt();if(hi&&hi.id==='hammer'&&isPlaced(o))return null;
  switch(o.t){
- case'bld':if(o.door){const k=B[o.b].k;if(dry)return SHOPS[k].n+'に入る';if(k==='ferry')openFerry();else openShop(k);return 1}return null;
+ case'bld':if(o.door){const k=B[o.b].k;if(dry)return SHOPS[k].n+'に入る';if(k==='ferry')openFerry();else if(k==='guild')openGuild();else if(k==='inn')openInn();else openShop(k);return 1}return null;
+ case'lm':if(dry)return MAPS[o.to].n+'に入る';enterLM(o);return 1;
+ case'exitp':if(dry)return'外に出る';exitToOver();return 1;
  case'crop':{const c=CROPS[o.c];if(o.g>=c.days){if(dry)return c.n+'を収穫';harvest(tx,ty,o);return 1}return null}
  case'bush':if(o.v){if(dry)return'ベリーを摘む';o.v=0;o.cd=3;addItem('berry',ri(2,4));return 1}return null;
  case'weed':if(hi&&hi.id==='hoe')return null;if(dry)return'草をむしる';obj[i]=null;addItem('fiber',ri(1,2));puff(tx,ty,'#4a9a30');return 1;
@@ -740,6 +845,7 @@ function chestLoot(t,tx,ty){pl.stats.chests++;gain(ri(100,400)*t);const n=t>=3?3
 function act(){
  if(paused)return;
  if(fishS){fishPress();return}
+ if(CM.kind==='over'){const[tx,ty]=target();if(!interact(tx,ty,false)){const it=heldIt();if(it&&it.k==='food')eat(sel);else if(it&&it.k==='use')useItem(sel);else if(it&&it.k==='equip')equip(sel);else toast('ワールドマップでは使えない（町やフィールドの中で使おう）')}actCd=0.3;return}
  const it=heldIt();const[tx,ty]=target();lastTool=false;
  if(it&&it.k==='weapon'){if(pl.atkCd>0)return;const e=enemyNear();if(!e&&interact(tx,ty,false)){actCd=0.25;return}attack(it);pl.atkCd=it.cd;actCd=it.cd;lastTool=true;return}
  if(enemyNear()&&(!it||it.k==='tool')){if(pl.atkCd>0)return;attack(null);pl.atkCd=0.4;actCd=0.4;lastTool=true;return}
@@ -786,7 +892,7 @@ function useTool(id,tx,ty){if(!inb(tx,ty))return;const lv=pl.lv[id]||0,i=idx(tx,
  case'hammer':{if(o&&isPlaced(o)){obj[i]=null;if(o.items)o.items.forEach(s=>s&&addItem(s.id,s.n,true));if(o.it&&now()>=o.done)addItem(o.it);addItem(o.t==='sapling'?'acorn':o.t);puff(tx,ty,'#c8925a',6)}
   else if(!o&&pf[i]&&FLOOR_ITEM[g]){addItem(FLOOR_ITEM[g]);pf[i]=0;if(g===12){let sea=false;for(const[dx,dy]of DV){const x=tx+dx,y=ty+dy;if(inb(x,y)&&(ground[idx(x,y)]===1||ground[idx(x,y)]===0))sea=true}ground[i]=sea?1:11}else ground[i]=3;puff(tx,ty,'#c8925a',5)}
   else if(o&&o.fixed)toast('これは動かせない');else toast('回収できるものがない');break}
- case'shovel':{const tr=pl.maps.findIndex(m=>m.x===tx&&m.y===ty);
+ case'shovel':{const tr=pl.maps.findIndex(m=>m.m===cur&&m.x===tx&&m.y===ty);
   if(tr>=0){pl.maps.splice(tr,1);pl.stats.treasure++;useEn(4);puff(tx,ty,'#f2c94c',16);toast('お宝を掘り当てた！！');gain(ri(1500,5000));const t=day>20?3:2;for(let k=0;k<2;k++){const id=pick(LOOT[t]);dropAt(id,1,tx*T+8,ty*T+20)}break}
   if(o){toast('物があって掘れない');break}if((TILLABLE.includes(g)||g===5)&&!pf[i]&&!inTown(tx,ty)){if(occupied(tx,ty)){toast('足元は掘れない');break}ground[i]=11;wet[i]=0;useEn(4);puff(tx,ty,'#8a5a34',8);toast('池を掘った！')}else toast('ここは掘れない');break}
  case'rod':startFish();break}}
@@ -812,8 +918,7 @@ function eat(si){const s=inv[si];if(!s)return;const it=IT[s.id];if(it.k!=='food'
  const hv=it.hpv||Math.round(it.e/2);pl.en=Math.min(pl.enMax,pl.en+it.e);pl.hp=Math.min(pl.hpMax,pl.hp+hv);pl._tired=0;takeSlot(si,1);toast(it.n+'を食べた（体力+'+it.e+' HP+'+hv+'）')}
 function useItem(si){const s=inv[si];if(!s)return;const it=IT[s.id];
  if(it.id==='feather'){takeSlot(si,1);goHome();return}
- if(it.id==='tmap'){let x,y,k=0;do{x=ri(15,W-15);y=ri(15,H-15);k++}while(k<800&&(isWater(ground[idx(x,y)])||ground[idx(x,y)]===17||obj[idx(x,y)]||inTown(x,y,3)||Math.hypot(x-pl.x/T,y-pl.y/T)<25));
-  pl.maps.push({x,y});takeSlot(si,1);toast('宝のありかが地図に記された！（地図の×印）');return}
+ if(it.id==='tmap'){const p=evSpot(FIELDS.concat(['treasure']),g=>g!==19);if(!p){toast('地図が読めなかった…');return}pl.maps.push(p);takeSlot(si,1);toast('宝のありか：「'+MAPS[p.m].n+'」（地図に×印）');return}
  if(it.id==='bag'){if(pl.bag>=2){toast('これ以上は大きくできない');return}pl.bag++;takeSlot(si,1);for(let k=0;k<10;k++)inv.push(null);toast('持ち物が10枠増えた！');return}}
 
 // ================= 戦闘 =================
@@ -828,6 +933,7 @@ function killEnemy(e){const k=mons.indexOf(e);if(k<0)return;mons.splice(k,1);con
  const g=ri(D.gold[0],D.gold[1])*(ev&&ev.monsters?2:1);dropAt('coin',g,e.x,e.y);
  for(const[id,ch,a,b]of D.drops)if(rnd()<ch+ST.luck*0.02)dropAt(id,ri(a,b),e.x,e.y);
  if(ev&&ev.bounty&&ev.bounty.k===e.k&&ev.bounty.n<ev.bounty.need){ev.bounty.n++;if(ev.bounty.n>=ev.bounty.need){gain(ev.bounty.rw);toast('討伐依頼を達成！ +'+ev.bounty.rw+'G');evDone('bounty')}}
+ partyXp();if(pl.royal&&pl.royal.k==='kill'&&pl.royal.t===e.k&&pl.royal.n<pl.royal.need){pl.royal.n++;if(pl.royal.n>=pl.royal.need)toast('王の依頼を達成！アステル城の王様に報告しよう')}
  if(D.boss){pl.bossDay=day+7;pl.stats.boss++;showDialog('ドラゴンを倒した！','伝説のドラゴンを打ち倒した！\n竜のうろこや心臓が落ちている。\n（7日後にまた現れるらしい…）',[['やった！',closeDialog]])}}
 function damagePlayer(atk,src){if(pl.iframe>0||paused||fading)return;const d=Math.max(1,Math.round(atk*30/(30+ST.def)));pl.hp-=d;pl.iframe=0.8;pl.hurtT=0;
  floatText(pl.x,pl.y-24,'-'+d,'#ff7a6a');cancelFish();
@@ -835,18 +941,20 @@ function damagePlayer(atk,src){if(pl.iframe>0||paused||fading)return;const d=Mat
  if(pl.hp<=0)faint()}
 function faint(){pl.hp=0;const loss=Math.min(Math.floor(pl.money*0.1),2000);pl.money-=loss;mons.length=0;shots.length=0;
  travel(()=>{goHomePos();pl.hp=Math.round(pl.hpMax*0.5)},'魔物にやられて気を失った…','親切な誰かが家まで運んでくれた。'+(loss?'\n治療代として '+loss+'G かかった。':''))}
-function inSafe(tx,ty){if(inTown(tx,ty,4))return true;if(pl.home&&Math.abs(tx-pl.home.x)<9&&Math.abs(ty-pl.home.y)<9)return true;
+function inSafe(tx,ty){if(inTown(tx,ty,4))return true;if(pl.home&&pl.home.m===cur&&Math.abs(tx-pl.home.x)<9&&Math.abs(ty-pl.home.y)<9)return true;
  if(pf[idx(tx,ty)])return true;for(let y=ty-4;y<=ty+4;y++)for(let x=tx-4;x<=tx+4;x++){if(!inb(x,y))continue;const o=obj[idx(x,y)];if(o&&(o.t==='torch'||o.t==='lamp'||o.t==='warp'))return true}return false}
 let spawnT=0;
 function spawnMon(k,x,y,night){const D=EN[k];mons.push({k,x,y,hp:D.hp,hpMax:D.hp,vx:0,vy:0,dir:0,tmr:0,walk:0,moving:false,hitcd:0.5,kb:0,flash:0,night,fire:2})}
 function trySpawn(dt){
- if(day>=pl.bossDay&&!mons.some(m=>m.k==='dragon')){const d=Math.hypot(pl.x/T-LAIR.x,pl.y/T-LAIR.y);if(d<18){spawnMon('dragon',LAIR.x*T+8,LAIR.y*T+8,0);toast('ドラゴンが現れた！！')}}
+ const LA=CM.lair;if(LA&&day>=pl.bossDay&&!mons.some(m=>m.k==='dragon')){const d=Math.hypot(pl.x/T-LA.x,pl.y/T-LA.y);if(d<18){spawnMon('dragon',LA.x*T+8,LA.y*T+8,0);toast('ドラゴンが現れた！！')}}
+ if(SAFEK.includes(CM.kind))return;
  spawnT-=dt;if(spawnT>0)return;spawnT=1.3;
- const night=time>=19*60||time<5*60;const busy=ev&&ev.monsters;const cap=(night?10:5)*(busy?2:1);if(mons.filter(m=>!EN[m.k].boss).length>=cap)return;
+ const night=time>=19*60||time<5*60||!!CM.dark;const busy=ev&&ev.monsters;const cap=(night?10:5)*(busy?2:1);if(mons.filter(m=>!EN[m.k].boss).length>=cap)return;
  const[px,py]=ptile();const a=rnd()*6.28,r=10+rnd()*6;const tx=Math.round(px+Math.cos(a)*r),ty=Math.round(py+Math.sin(a)*r);
  if(!inb(tx,ty)||solidTile(tx,ty)||inSafe(tx,ty))return;const g=ground[idx(tx,ty)];const R=rnd();let k=null,nt=0;
  const wild=night||(busy&&R<0.5);
- if(g===3||g===2||g===4){if(wild){k=(day>3&&R<0.18)?'goblin':'slime';nt=1}}
+ if(CM.spawn)k=pick(CM.spawn);
+ else if(g===3||g===2||g===4){if(wild){k=(day>3&&R<0.18)?'goblin':'slime';nt=1}}
  else if(g===10){if(night||busy||R<0.25){k=R<0.5?'goblin':R<0.8?'slime':'bat';nt=night?1:0}}
  else if(g===6){if(night||busy||R<0.35){k=R<0.6?'bat':'slime';nt=night?1:0}}
  else if(g===13){if(night||busy||R<0.5)k='wolf'}
@@ -863,8 +971,8 @@ function updateMons(dt){
   const dx=pl.x-e.x,dy=pl.y-e.y,d=Math.hypot(dx,dy)||1;
   if(d>45*T||(e.night&&time>=6*60+30&&time<18*60)){if(e.night&&d<30*T)puffPx(e.x,e.y-6,'#c8c0d8',6);mons.splice(i,1);continue}
   if(e.kb>0){e.kb-=dt;moveEnt(e,e.kbx*dt,e.kby*dt,D.fly);continue}
-  if(D.boss){const ld=Math.hypot(e.x-LAIR.x*T,e.y-LAIR.y*T)||1;e.fire-=dt;
-   if(d<12*T){const sp=D.sp;if(d>40){e.vx=dx/d*sp;e.vy=dy/d*sp}else{e.vx=e.vy=0}if(ld>9*T){e.vx=(LAIR.x*T-e.x)/ld*sp*2;e.vy=(LAIR.y*T-e.y)/ld*sp*2}
+  if(D.boss){const ld=Math.hypot(e.x-CM.lair.x*T,e.y-CM.lair.y*T)||1;e.fire-=dt;
+   if(d<12*T){const sp=D.sp;if(d>40){e.vx=dx/d*sp;e.vy=dy/d*sp}else{e.vx=e.vy=0}if(ld>9*T){e.vx=(CM.lair.x*T-e.x)/ld*sp*2;e.vy=(CM.lair.y*T-e.y)/ld*sp*2}
     moveEnt(e,e.vx*dt,e.vy*dt,1);e.moving=true;e.walk+=dt*3;
     if(e.fire<=0){e.fire=2.2;const ba=Math.atan2(dy,dx);for(let k=-1;k<=1;k++){const a=ba+k*0.25;shots.push({x:e.x,y:e.y-20,vx:Math.cos(a)*120,vy:Math.sin(a)*120,dmg:D.atk,life:2.2,k:'dfire',from:'e',hit:[]})}}}
    else{e.moving=false;if(e.hp<e.hpMax)e.hp=Math.min(e.hpMax,e.hp+dt*40)}
@@ -904,9 +1012,9 @@ function updateFish(dt){const f=fishS;if(!f)return;
  else if(f.st==='bite'){f.t-=dt;if(f.t<=0){toast('逃げられた…');fishS=null}}
  else if(f.st==='game'){f.pos+=f.v*dt;if(f.pos>1){f.pos=1;f.v=-Math.abs(f.v)}if(f.pos<0){f.pos=0;f.v=Math.abs(f.v)}f.t-=dt;if(f.t<=0){toast('糸が切れた…');fishS=null}}}
 
-// ================= 動物・住民 =================
+// ================= 動物・住民・仲間 =================
 function boxFree(x,y,hw){hw=hw||5;const a=[[x-hw,y-5],[x+hw-0.01,y-5],[x-hw,y-0.01],[x+hw-0.01,y-0.01]];for(const[px,py]of a)if(solidTile(Math.floor(px/T),Math.floor(py/T)))return false;return true}
-function solidTile(tx,ty){if(!inb(tx,ty))return true;const i=idx(tx,ty),g=ground[i];if(isWater(g)||g===17)return true;const o=obj[i];if(o){if(o.t==='door')return !o.open;return !!OD[o.t].s}return false}
+function solidTile(tx,ty){if(!inb(tx,ty))return true;const i=idx(tx,ty),g=ground[i];if(isWater(g)||g===17||g===20||g===22)return true;const o=obj[i];if(o){if(o.t==='door')return !o.open;return !!OD[o.t].s}return false}
 function wander(e,dt,sp,cond){e.tmr-=dt;
  if(e.tmr<=0){if(rnd()<0.4){e.vx=0;e.vy=0}else{const d=ri(0,3);e.dir=d;e.vx=DV[d][0]*sp;e.vy=DV[d][1]*sp}e.tmr=1+rnd()*3;
   if(cond){const bk=cond(e);if(bk){e.vx=bk[0]*sp;e.vy=bk[1]*sp;e.dir=Math.abs(bk[0])>Math.abs(bk[1])?(bk[0]>0?2:3):(bk[1]>0?0:1)}}}
@@ -914,17 +1022,18 @@ function wander(e,dt,sp,cond){e.tmr-=dt;
 function updateEntities(dt){
  for(const a of ani)wander(a,dt,14,e=>{const dx=e.hx-e.x,dy=e.hy-e.y;if(dx*dx+dy*dy>(6*T)*(6*T)){return Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]}return null});
  const hide=time>=22*60||time<6*60+30;
- for(const n of npcs){n.hidden=hide&&!n.merchant;if(n.hidden)continue;if(dialogOpen&&n.talking){n.moving=false;continue}
-  const t=TOWNS[n.d.town||0];wander(n,dt,22,e=>{const x0=t.x0*T,x1=t.x1*T,y0=(t.y0+5)*T,y1=t.y1*T;if(e.x<x0)return[1,0];if(e.x>x1)return[-1,0];if(e.y<y0)return[0,1];if(e.y>y1)return[0,-1];return null})}}
-function makeNpc(d){const t=TOWNS[d.town||0];let x,y,k=0;do{x=ri(t.x0+1,t.x1-1)*T+8;y=ri(t.y0+5,t.y1)*T+12;k++}while(!boxFree(x,y,4)&&k<80);
- return{npc:1,d,x,y,dir:0,tmr:rnd()*2,vx:0,vy:0,walk:0,love:0,req:null,talked:0,asked:0,gifted:0,done:0,spr:charSprites(d)}}
-function spawnNpcs(){npcs=NPCD.map(makeNpc);if(ev&&ev.merch)addMerchant()}
-function addMerchant(){if(npcs.some(n=>n.merchant))return;const m=makeNpc({n:'行商人',town:0,hair:'#5a3a6a',skin:'#e8c098',shirt:'#6a2a8a',pants:'#3a2a4a',cap:'#e8b04a',lines:[]});m.merchant=1;npcs.push(m)}
+ for(const n of npcs){n.hidden=hide&&!n.merchant&&!n.d.st;if(n.hidden)continue;if(n.d.st){n.moving=false;n.dir=0;continue}if(dialogOpen&&n.talking){n.moving=false;continue}
+  const t=TOWNS[0];if(!t)continue;wander(n,dt,22,e=>{const x0=t.x0*T,x1=t.x1*T,y0=(t.y0+5)*T,y1=t.y1*T;if(e.x<x0)return[1,0];if(e.x>x1)return[-1,0];if(e.y<y0)return[0,1];if(e.y>y1)return[0,-1];return null})}}
+function makeNpc(d){return withMap(d.m,()=>{const t=TOWNS[0];let x,y,k=0;if(d.st){x=d.st.x*T+8;y=d.st.y*T+12}else do{x=ri(t.x0+1,t.x1-1)*T+8;y=ri(t.y0+5,t.y1)*T+12;k++}while(!boxFree(x,y,4)&&k<80);
+ return{npc:1,d,x,y,dir:0,tmr:rnd()*2,vx:0,vy:0,walk:0,love:0,req:null,talked:0,asked:0,gifted:0,done:0,spr:charSprites(d)}})}
+function spawnNpcs(){for(const id in MAPS)MAPS[id].npcs.length=0;for(const d of NPCD)MAPS[d.m].npcs.push(makeNpc(d));if(ev&&ev.merch)addMerchant()}
+function addMerchant(){const L=MAPS.town.npcs;if(L.some(n=>n.merchant))return;const m=makeNpc({n:'行商人',m:'town',hair:'#5a3a6a',skin:'#e8c098',shirt:'#6a2a8a',pants:'#3a2a4a',cap:'#e8b04a',lines:[]});m.merchant=1;L.push(m)}
+function allNpcs(){const a=[];for(const id in MAPS)for(const n of MAPS[id].npcs)if(!n.merchant)a.push(n);return a}
 function addLove(n,v){const a=Math.floor(n.love/100);n.love=Math.min(1000,n.love+v);const b=Math.floor(n.love/100);
  if(b>a){const g=b*150;setTimeout(()=>{gain(g);toast(n.d.n+'との仲が深まった！（♥'+b+'）お礼に'+g+'Gもらった')},300)}}
 function hearts(n){const h=Math.floor(n.love/100);return'♥'.repeat(Math.min(h,10))+'♡'.repeat(Math.max(0,10-h))}
 function makeReq(){const pool=REQ_POOL.filter(r=>r[1]<=day+1);const id=pick(pool)[0];const v=IT[id].p;const q=v<30?ri(5,15):v<100?ri(2,6):ri(1,3);return{id,q,rw:Math.round(v*q*2+40)}}
-function talk(n){if(n.merchant){openShop('merchant');return}n.talking=1;let txt=pick(n.d.lines);if((weather==='rain'||weather==='storm')&&rnd()<0.3)txt='雨の日は魚がよく釣れるらしいよ。';
+function talk(n){if(n.merchant){openShop('merchant');return}if(n.d.king){talkKing(n);return}n.talking=1;let txt=pick(n.d.lines);if((weather==='rain'||weather==='storm')&&rnd()<0.3)txt='雨の日は魚がよく釣れるらしいよ。';
  if(ev&&ev.fest&&rnd()<0.5)txt='今日は'+ev.fest.n+'！'+CATN[ev.fest.c]+'が高く売れるよ！';
  if(!n.talked){n.talked=1;addLove(n,6)}
  const btns=[];
@@ -937,10 +1046,46 @@ function talk(n){if(n.merchant){openShop('merchant');return}n.talking=1;let txt=
 function sayNpc(n,t){showDialog(n.d.n+'  '+hearts(n),t,[['またね',closeDialog]],()=>{n.talking=0})}
 function gift(n){const s=held();if(!s)return;const it=IT[s.id];let v=clamp(Math.round(it.p/4),4,60);const fav=it.c===n.d.fav;if(fav)v*=2;takeSlot(sel,1);n.gifted=1;addLove(n,v);
  sayNpc(n,fav?'わあっ、'+it.n+'！これ大好きなんだ！ありがとう！':it.n+'をくれるの？ ありがとう！')}
+// 王の依頼
+const rankName=()=>RANKS[Math.min(pl.rank,RANKS.length-1)];
+function makeRoyal(){const tier=Math.min(pl.rank,5);const kills=[['slime',8],['goblin',8],['bat',8],['frog',8],['wolf',6],['scorpion',6],['skeleton',8],['golem',4]];
+ const items=[['iron_bar',5],['gold_bar',3],['potion2',3],['mithril_bar',3],['firecrystal',2],['dscale',1]];
+ if(rnd()<0.6){const[t,n]=pick(kills.slice(0,Math.min(kills.length,3+tier)));return{k:'kill',t,n:0,need:n+tier*2,rw:1500+tier*1500+EN[t].hp*10}}
+ const[id,q]=pick(items.slice(0,2+tier));return{k:'item',id,q,rw:Math.round(IT[id].p*q*2.5+1000*(tier+1))}}
+function talkKing(n){n.talking=1;const r=pl.royal;let txt;const btns=[];
+ if(r){if(r.k==='kill'){txt='「'+EN[r.t].n+'を'+r.need+'体、退治してまいれ。」（今 '+r.n+'/'+r.need+'）\nほうび：'+r.rw+'G';if(r.n>=r.need)btns.push(['報告する',royalDone])}
+  else{const have=countItem(r.id);txt='「'+IT[r.id].n+'を'+r.q+'個、献上してほしい。」（今 '+have+'/'+r.q+'）\nほうび：'+r.rw+'G';if(have>=r.q)btns.push(['献上する',()=>{removeItem(r.id,r.q);royalDone()}])}
+  btns.push(['あきらめる',()=>{pl.royal=null;closeDialog();toast('王の依頼を取りやめた')}])}
+ else{const q=makeRoyal();txt='「よく来た、'+rankName()+'よ。そなたに頼みがある。」\n'+(q.k==='kill'?EN[q.t].n+'を'+q.need+'体 退治してほしい。':IT[q.id].n+'を'+q.q+'個 届けてほしい。')+'\nほうび：'+q.rw+'G';
+  btns.push(['引き受ける',()=>{pl.royal=q;closeDialog();toast('王の依頼を引き受けた')}])}
+ btns.push(['さらばじゃ',closeDialog]);showDialog(n.d.n+'（あなたの称号：'+rankName()+'）',txt,btns,()=>{n.talking=0})}
+function royalDone(){const r=pl.royal;pl.royal=null;pl.rank++;gain(r.rw);const gifts={2:'w_iron',4:'mithril_b',6:'a_dragon'};let t='「見事であった！」\nほうびとして '+r.rw+'G を受け取った。';
+ if(gifts[pl.rank]){addItem(gifts[pl.rank],1,true);t+='\nさらに '+IT[gifts[pl.rank]].n+' を授かった！'}t+='\n称号が「'+rankName()+'」になった！';showDialog('アステル王',t,[['ありがたき幸せ',closeDialog]])}
+// 仲間
+let partySpr={};
+function pSpr(c){return partySpr[c]||(partySpr[c]=charSprites(CLS[c].pal))}
+function resetTrail(){pl.trail=[];for(const p of pl.party){p.x=pl.x;p.y=pl.y;p.dir=pl.dir;p.cd=0}}
+function updateParty(dt){const tr=pl.trail||(pl.trail=[]);const lp=tr[0];if(!lp||Math.hypot(lp.x-pl.x,lp.y-pl.y)>=3){tr.unshift({x:pl.x,y:pl.y});if(tr.length>40)tr.pop()}
+ pl.party.forEach((p,i)=>{const t=tr[Math.min(tr.length-1,(i+1)*5)]||{x:pl.x,y:pl.y};const ox=p.x==null?t.x:p.x,oy=p.y==null?t.y:p.y;const dx=t.x-ox,dy=t.y-oy;
+  p.moving=Math.abs(dx)+Math.abs(dy)>0.3;if(p.moving){p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:3):(dy>0?0:1);p.walk=(p.walk||0)+dt*8.5}p.x=t.x;p.y=t.y;
+  const C=CLS[p.c];p.cd=(p.cd||0)-dt;if(p.cd>0)return;
+  if(C.heal&&pl.hp<pl.hpMax*0.75){const h=C.heal+p.lv*2;pl.hp=Math.min(pl.hpMax,pl.hp+h);floatText(pl.x,pl.y-26,'+'+h,'#7be07b');p.cd=6;return}
+  let best=null,bd=C.range;for(const e of mons){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e}}if(!best)return;
+  const atk=C.atk+p.lv*2;p.cd=C.cd;
+  if(C.shot){const d=Math.hypot(best.x-p.x,best.y-p.y)||1;const sp=C.shot==='arrow'?220:170;shots.push({x:p.x,y:p.y-8,vx:(best.x-p.x)/d*sp,vy:(best.y-p.y)/d*sp,dmg:atk,life:0.9,k:C.shot,from:'p',hit:[]})}
+  else{p.swing=0.2;hurtEnemy(best,atk,Math.sign(best.x-p.x),Math.sign(best.y-p.y))}})}
+function partyXp(){for(const p of pl.party){p.xp=(p.xp||0)+1;if(p.xp>=p.lv*10&&p.lv<30){p.xp=0;p.lv++;toast(p.n+'のレベルが'+p.lv+'に上がった！')}}}
+function openGuild(){showPanel('冒険者ギルド',b=>{b.appendChild(el('p','tip','仲間を雇うと、あなたの後ろについて歩き、一緒に戦ってくれます（最大3人）。魔物を倒すほど成長します。'));moneyLine(b);
+ b.appendChild(el('h3',null,'いまの仲間'));if(!pl.party.length)b.appendChild(el('p','tip','まだいない'));
+ pl.party.forEach((p,i)=>{const r=el('div','row');r.appendChild(el('div','nm',p.n+'（'+CLS[p.c].n+' Lv'+p.lv+'）'));r.appendChild(btn('別れる',()=>{pl.party.splice(i,1);renderPanel()},false,'alt'));b.appendChild(r)});
+ b.appendChild(el('h3',null,'雇える人'));for(const c in CLS){const C=CLS[c];const r=el('div','row');const nm=el('div','nm');nm.appendChild(el('div',null,C.n));nm.appendChild(el('small',null,C.d));r.appendChild(nm);r.appendChild(el('div','pr',C.fee+'G'));
+  r.appendChild(btn('雇う',()=>{pl.money-=C.fee;const used=pl.party.map(p=>p.n);pl.party.push({c,n:pick(PNAMES.filter(x=>!used.includes(x))),lv:1,xp:0});resetTrail();renderPanel();toast('仲間が加わった！')},pl.money<C.fee||pl.party.length>=3));b.appendChild(r)}})}
+function openInn(){showDialog('宿屋','「いらっしゃいませ。一晩 100G です。お泊まりになりますか？」',[['泊まる',()=>{if(pl.money<100){closeDialog();toast('お金が足りない');return}pl.money-=100;closeDialog();sleep(false,'',true)}],['やめておく',closeDialog]])}
 
 // ================= イベント =================
-function findSpot(minD,maxD,pred){const[px,py]=ptile();for(let k=0;k<600;k++){const a=rnd()*6.28,r=minD+rnd()*(maxD-minD);const x=Math.round(px+Math.cos(a)*r),y=Math.round(py+Math.sin(a)*r);
- if(!inb(x,y))continue;const i=idx(x,y);if(isWater(ground[i])||ground[i]===17||obj[i]||inTown(x,y,3)||pf[i])continue;if(pred&&!pred(ground[i]))continue;return[x,y]}return null}
+function evSpot(ids,pred){for(let k=0;k<500;k++){const id=pick(ids);const m=MAPS[id];const x=2+Math.floor(rnd()*(m.w-4)),y=2+Math.floor(rnd()*(m.h-4));const i=y*m.w+x;const g=m.ground[i];
+ if(isWater(g)||g===17||g===20||g===22||m.obj[i]||m.pf[i])continue;if(pred&&!pred(g))continue;return{m:id,x,y}}return null}
+function putObj(p,o){const m=MAPS[p.m];m.obj[p.y*m.w+p.x]=o}
 function evDone(k){if(!ev)return;for(const e of ev.list)if(e.k===k)e.done=1}
 function rollEvents(){ev={list:[]};
  if(day%7===0){const F=[['crop','収穫祭'],['fish','釣り大会'],['ore','鉱石市'],['food','グルメ祭'],['artisan','職人市'],['monster','魔物狩り祭']][(day/7-1)%6];ev.fest={c:F[0],n:F[1]};
@@ -950,91 +1095,103 @@ function rollEvents(){ev={list:[]};
  for(const k of chosen){
   if(k==='merchant'){ev.merch=[];const p=MERCH_POOL.slice();for(let j=0;j<7&&p.length;j++)ev.merch.push(p.splice(ri(0,p.length-1),1)[0]);ev.list.push({k,txt:'のびのび町に行商人が来ている！めずらしい品があるかも'})}
   else if(k==='star'){ev.star={t:20*60+ri(0,200)};ev.list.push({k,txt:'今夜は流れ星が見られるらしい…'})}
-  else if(k==='meteor'){const p=findSpot(25,70);if(p){obj[idx(p[0],p[1])]={t:'meteor'};ev.list.push({k,txt:'昨夜、隕石が落ちた！めずらしい鉱石が取れるかも（地図に★）',x:p[0],y:p[1]})}}
+  else if(k==='meteor'){const p=evSpot(FIELDS);if(p){putObj(p,{t:'meteor'});ev.list.push({k,txt:'「'+MAPS[p.m].n+'」に隕石が落ちた！めずらしい鉱石が取れるかも',m:p.m,x:p.x,y:p.y})}}
   else if(k==='sale'){ev.sale=pick(['general','smith','carpenter','ranch','fish','armor','weapon','tools']);ev.list.push({k,txt:SHOPS[ev.sale].n+'で3割引セール中！'})}
-  else if(k==='harvest'){for(const o of obj)if(o&&o.t==='crop'&&o.g<CROPS[o.c].days)o.g++;ev.list.push({k,txt:'大豊作の朝！畑の作物がぐんと育った'})}
+  else if(k==='harvest'){for(const id in MAPS)for(const o of MAPS[id].obj)if(o&&o.t==='crop'&&o.g<CROPS[o.c].days)o.g++;ev.list.push({k,txt:'大豊作の朝！畑の作物がぐんと育った'})}
   else if(k==='monsters'){ev.monsters=1;ev.list.push({k,txt:'魔物が大量発生中！昼でも出るが、落とすお金は2倍'})}
   else if(k==='storm'){weather='storm';ev.list.push({k,txt:'嵐の日。珍しい魚が釣れやすい'})}
-  else if(k==='cat'){const p=findSpot(25,60,g=>g!==16);if(p){obj[idx(p[0],p[1])]={t:'lostcat',v:ri(0,1)};ev.list.push({k,txt:'迷子のネコを探しています！見つけたらお礼1000G（地図に★）',x:p[0],y:p[1]})}}
-  else if(k==='goldvein'){const p=findSpot(30,90,g=>g===6||g===13||g===14);if(p){for(let j=0;j<8;j++){const x=p[0]+ri(-3,3),y=p[1]+ri(-3,3);if(inb(x,y)&&!obj[idx(x,y)]&&!isWater(ground[idx(x,y)])&&ground[idx(x,y)]!==17)obj[idx(x,y)]={t:j<5?'ore_gold':'ore_gem'}}ev.list.push({k,txt:'金鉱脈が見つかったらしい！（地図に★）',x:p[0],y:p[1]})}}
+  else if(k==='cat'){const p=evSpot(['plains','forest','ruinsA','desert']);if(p){putObj(p,{t:'lostcat',v:ri(0,1)});ev.list.push({k,txt:'迷子のネコが「'+MAPS[p.m].n+'」にいるらしい！見つけたらお礼1000G',m:p.m,x:p.x,y:p.y})}}
+  else if(k==='goldvein'){const p=evSpot(['crag','snow','desert'],g=>g===6||g===13||g===14);if(p){const m=MAPS[p.m];for(let j=0;j<8;j++){const x=p.x+ri(-3,3),y=p.y+ri(-3,3);if(x<1||y<1||x>=m.w-1||y>=m.h-1)continue;const i=y*m.w+x;if(!m.obj[i]&&!isWater(m.ground[i]))m.obj[i]={t:j<5?'ore_gold':'ore_gem'}}ev.list.push({k,txt:'「'+m.n+'」で金鉱脈が見つかったらしい！',m:p.m,x:p.x,y:p.y})}}
   else if(k==='lucky'){ev.lucky=1;ev.list.push({k,txt:'占い：今日は大吉！運が大きく上がっている'})}
   else if(k==='tmapgift'){addItem('tmap',1,true);ev.list.push({k,txt:'郵便受けに差出人不明の宝の地図が届いていた！'})}
   else if(k==='bounty'){const t=pick(['slime','goblin','bat','wolf','scorpion','frog','skeleton']);ev.bounty={k:t,n:0,need:5,rw:EN[t].hp*25};ev.list.push({k,txt:'討伐依頼：'+EN[t].n+'を5体倒すと '+ev.bounty.rw+'G'})}}
  calcStats()}
 function updateEvents(){if(!ev)return;
- if(ev.star&&!ev.star.done&&time>=ev.star.t){ev.star.done=1;const p=findSpot(15,45);if(p){obj[idx(p[0],p[1])]={t:'star'};flashT=0.25;toast('流れ星が落ちた！地図で場所を確認しよう');const e=ev.list.find(e=>e.k==='star');if(e){e.txt='流れ星が落ちた！朝までに拾おう（地図に★）';e.x=p[0];e.y=p[1]}}}}
+ if(ev.star&&!ev.star.done&&time>=ev.star.t){ev.star.done=1;const p=evSpot(FIELDS);if(p){putObj(p,{t:'star'});flashT=0.25;toast('流れ星が「'+MAPS[p.m].n+'」に落ちた！');const e=ev.list.find(e=>e.k==='star');if(e){e.txt='流れ星が「'+MAPS[p.m].n+'」に落ちた！朝までに拾おう';e.m=p.m;e.x=p.x;e.y=p.y}}}}
 
-// ================= 1日の進行 =================
-function askSleep(tx,ty){showDialog('ベッド','寝て次の日にしますか？',[['寝る',()=>{closeDialog();pl.home={x:tx,y:ty};sleep(false)}],['まだ起きてる',closeDialog]])}
+// ================= 1日の進行・移動 =================
+function askSleep(tx,ty){showDialog('ベッド','寝て次の日にしますか？',[['寝る',()=>{closeDialog();pl.home={m:cur,x:tx,y:ty};sleep(false)}],['まだ起きてる',closeDialog]])}
 function passOut(){const loss=Math.min(Math.floor(pl.money*0.1),1000);pl.money-=loss;sleep(true,'夜遅くまで起きていて、倒れてしまった…'+(loss?'\n医者代として '+loss+'G 払った。':''))}
-function goHomePos(){if(!pl.home)return;const h=pl.home;for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[0,2]]){const x=h.x+dx,y=h.y+dy;if(!solidTile(x,y)){pl.x=x*T+8;pl.y=y*T+12;return}}}
+function afterEnter(){mons.length=0;shots.length=0;resetTrail();markExplored();lockKey=ptile().join(',');pl.visited[cur]=1;hudCache='';dirtyHot=true}
+function enterMap(id,x,y){setMap(id);let px=x,py=y;if(solidTile(x,y)){for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[0,2],[2,0],[-2,0],[0,-2]])if(!solidTile(x+dx,y+dy)){px=x+dx;py=y+dy;break}}
+ pl.x=px*T+8;pl.y=py*T+12;afterEnter()}
+function goHomePos(){const h=pl.home;if(!h)return;if(!MAPS[h.m]){pl.home={m:'home',x:22,y:15}}enterMap(pl.home.m,pl.home.x,pl.home.y+1)}
 function travel(fn,title,msg){if(fading)return;fading=true;paused=true;cancelFish();const f=document.getElementById('fade');f.style.opacity=1;
- setTimeout(()=>{fn();mons.length=0;shots.length=0;markExplored();f.style.opacity=0;fading=false;paused=dialogOpen||panelOpen;if(title)showDialog(title,msg||'',[['OK',closeDialog]])},600)}
+ setTimeout(()=>{fn();mons.length=0;shots.length=0;markExplored();f.style.opacity=0;fading=false;paused=dialogOpen||panelOpen;if(title)showDialog(title,msg||'',[['OK',closeDialog]])},550)}
 function goHome(){travel(goHomePos);toast('家に帰ってきた')}
-function sleep(passed,pre){if(fading)return;fading=true;paused=true;cancelFish();const f=document.getElementById('fade');f.style.opacity=1;const late=time>=24*60;
- setTimeout(()=>{const rep=newDay();pl.en=passed?Math.round(pl.enMax*0.6):late?Math.round(pl.enMax*0.85):pl.enMax;pl.hp=pl.hpMax;pl._tired=0;goHomePos();
+function enterLM(o){const m=MAPS[o.to];if(m.kind==='island'){toast(m.n+'へは、みなと町の渡し船で行けます');return}travel(()=>{enterMap(o.to,m.entry.x,m.entry.y);toast(m.n)})}
+function exitToOver(){if(fading||cur==='over')return;const p=CM.ow;travel(()=>{setMap('over');let px=p.x,py=p.y+1;for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=p.x+dx,y=p.y+dy;const o=inb(x,y)&&obj[idx(x,y)];if(!solidTile(x,y)&&!(o&&o.t==='lm')){px=x;py=y;break}}
+ pl.x=px*T+8;pl.y=py*T+12;afterEnter()})}
+function sleep(passed,pre,stay){if(fading)return;fading=true;paused=true;cancelFish();const f=document.getElementById('fade');f.style.opacity=1;const late=time>=24*60;
+ setTimeout(()=>{const rep=newDay();pl.en=passed?Math.round(pl.enMax*0.6):late?Math.round(pl.enMax*0.85):pl.enMax;pl.hp=pl.hpMax;pl._tired=0;if(stay)afterEnter();else goHomePos();
   save();f.style.opacity=0;fading=false;paused=false;showDialog(day+'日目の朝',(pre?pre+'\n\n':'')+rep,[['今日もがんばろう',closeDialog]])},700)}
-function newDay(){let sold=0,cnt=0;
- for(let i=0;i<obj.length;i++){const o=obj[i];if(o&&o.t==='bin'){for(let k=0;k<o.items.length;k++){const s=o.items[k];if(s){sold+=sellPrice(s.id)*s.n;cnt+=s.n;o.items[k]=null}}}}
+function newDay(){const back=cur;let sold=0,cnt=0;
+ for(const id in MAPS)for(const o of MAPS[id].obj){if(o&&o.t==='bin'){for(let k=0;k<o.items.length;k++){const s=o.items[k];if(s){sold+=sellPrice(s.id)*s.n;cnt+=s.n;o.items[k]=null}}}}
  if(sold){pl.money+=sold;pl.stats.earned+=sold;pl.stats.shipped+=cnt}
  day++;time=6*60;mons.length=0;shots.length=0;
- for(let i=0;i<obj.length;i++){const o=obj[i];if(o&&(o.t==='star'||o.t==='lostcat'))obj[i]=null}
  updateMarket();const r=rnd();weather=r<0.2?'rain':r<0.38?'cloud':'sun';
  const intr=Math.floor(pl.bank*0.005);pl.bank+=intr;
- for(let i=0;i<obj.length;i++){const o=obj[i];if(!o)continue;
-  if(o.t==='crop'){if(wet[i]&&o.g<CROPS[o.c].days)o.g++}
-  else if(o.t==='sapling'){o.a=(o.a||0)+1;if(o.a>=4)obj[i]={t:'tree',v:(rnd()*2)|0}}
+ for(const id in MAPS){const m=MAPS[id],O=m.obj,Wt=m.wet;for(let i=0;i<O.length;i++){const o=O[i];if(!o)continue;
+  if(o.t==='star'||o.t==='lostcat'){O[i]=null;continue}
+  if(o.t==='crop'){if(Wt[i]&&o.g<CROPS[o.c].days)o.g++}
+  else if(o.t==='sapling'){o.a=(o.a||0)+1;if(o.a>=4)O[i]={t:'tree',v:(rnd()*2)|0}}
   else if(o.t==='bush'&&!o.v){o.cd=(o.cd||3)-1;if(o.cd<=0)o.v=1}
   else if(o.t==='hive'&&!o.ready){o.c=(o.c||0)+1;if(o.c>=2)o.ready=1}
   else if(o.t==='tchest'){if(o.v&&rnd()<0.08)o.v=0}
-  else if(o.h)o.h=0}
+  else if(o.h)o.h=0}}
  rollEvents();
  const rain=weather==='rain'||weather==='storm';
- for(let i=0;i<wet.length;i++)wet[i]=(rain&&ground[i]===5)?1:0;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=obj[idx(x,y)];if(o&&(o.t==='sprinkler'||o.t==='sprinkler2')){const rr=o.t==='sprinkler'?1:2;for(let dy=-rr;dy<=rr;dy++)for(let dx=-rr;dx<=rr;dx++){if(inb(x+dx,y+dy)&&ground[idx(x+dx,y+dy)]===5)wet[idx(x+dx,y+dy)]=1}}}
- for(const a of ani){a.pet=0;if(!a.ready){a.c=(a.c||0)+1;if(a.c>=ADEF[a.t].every){a.ready=1;a.c=0}}}
- npcs=npcs.filter(n=>!n.merchant);for(const n of npcs){n.talked=0;n.asked=0;n.gifted=0}if(ev.merch)addMerchant();
- respawn();
+ for(const id in MAPS){setMap(id);for(let i=0;i<wet.length;i++)wet[i]=(rain&&ground[i]===5)?1:0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=obj[idx(x,y)];if(o&&(o.t==='sprinkler'||o.t==='sprinkler2')){const rr=o.t==='sprinkler'?1:2;for(let dy=-rr;dy<=rr;dy++)for(let dx=-rr;dx<=rr;dx++){if(inb(x+dx,y+dy)&&ground[idx(x+dx,y+dy)]===5)wet[idx(x+dx,y+dy)]=1}}}
+  for(const a of ani){a.pet=0;if(!a.ready){a.c=(a.c||0)+1;if(a.c>=ADEF[a.t].every){a.ready=1;a.c=0}}}
+  for(const n of npcs){n.talked=0;n.asked=0;n.gifted=0}
+  if(CM.kind==='field'||CM.kind==='island'||CM.kind==='cave')respawn()}
+ const L=MAPS.town.npcs;for(let i=L.length-1;i>=0;i--)if(L[i].merchant)L.splice(i,1);if(ev.merch)addMerchant();
+ setMap(back);
  const W_={sun:'晴れ',cloud:'くもり',rain:'雨（畑に水やり不要）',storm:'嵐（畑に水やり不要）'};
  let t='天気：'+W_[weather];if(sold)t+='\n出荷箱の売上：'+cnt+'個で '+sold+'G';if(intr)t+='\n銀行の利息：+'+intr+'G';if(news)t+='\nニュース：'+news;
  if(ev.list.length)t+='\n\n今日のできごと：\n・'+ev.list.map(e=>e.txt).join('\n・');
  return t}
-function respawn(){const[px,py]=ptile();
- for(let k=0;k<1400;k++){const x=ri(1,W-2),y=ri(1,H-2),i=idx(x,y);if(obj[i]||pf[i])continue;if(Math.abs(x-px)<3&&Math.abs(y-py)<3)continue;
-  if(inTown(x,y,4)||(x>=CX-22&&x<=CX+6&&y>=CY+11&&y<=CY+27))continue;const g=ground[i],r=rnd();
-  if(g===3){if(r<0.45)obj[i]={t:'weed',v:(rnd()*2)|0};else if(r<0.65)obj[i]={t:'flower',v:(rnd()*5)|0}}
+function respawn(){const n=Math.floor(W*H/14);const E=CM.entry||{x:-99,y:-99};
+ for(let k=0;k<n;k++){const x=ri(1,W-2),y=ri(1,H-2),i=idx(x,y);if(obj[i]||pf[i])continue;if(Math.abs(x-E.x)<3&&Math.abs(y-E.y)<3)continue;const g=ground[i],r=rnd();
+  if(g===3){if(r<0.45)obj[i]={t:'weed',v:(rnd()*2)|0};else if(r<0.65)obj[i]={t:'flower',v:(rnd()*5)|0};else if(r<0.68)obj[i]={t:'rock'}}
   else if(g===10){if(r<0.4)obj[i]={t:'tree',v:(rnd()*2)|0};else if(r<0.55)obj[i]={t:'mushroom'};else if(r<0.65)obj[i]={t:'herb'};else if(r<0.7)obj[i]={t:'weed',v:1}}
-  else if(g===6){const d=1-y/(H*0.35);if(r<0.45)obj[i]={t:'rock',v:(rnd()*2)|0};else if(r<0.65)obj[i]={t:'ore_copper',v:0};else if(r<0.75+d*0.05)obj[i]={t:'ore_iron'};else if(r<0.8+d*0.06)obj[i]={t:'ore_gold'};else if(r<0.83+d*0.05)obj[i]={t:'ore_gem'}}
+  else if(g===6){const d=CM.gen==='crag'?0.8:0.3;if(r<0.45)obj[i]={t:'rock',v:(rnd()*2)|0};else if(r<0.65)obj[i]={t:'ore_copper',v:0};else if(r<0.75+d*0.05)obj[i]={t:'ore_iron'};else if(r<0.8+d*0.06)obj[i]={t:'ore_gold'};else if(r<0.83+d*0.05)obj[i]={t:'ore_gem'}}
   else if(g===13){if(r<0.3)obj[i]={t:'pine'};else if(r<0.5)obj[i]={t:'rock',v:1};else if(r<0.62)obj[i]={t:'ore_mithril'}}
   else if(g===14){if(r<0.2)obj[i]={t:'cactus'};else if(r<0.35)obj[i]={t:'rock'};else if(r<0.4)obj[i]={t:'ore_gold'}}
   else if(g===15){if(r<0.25)obj[i]={t:'deadtree'};else if(r<0.5)obj[i]={t:'herb'};else if(r<0.6)obj[i]={t:'mushroom'}}
   else if(g===16){if(r<0.4)obj[i]={t:'rock',v:1};else if(r<0.7)obj[i]={t:'ore_fire'}}
+  else if(g===21){let wn=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(ground[idx(x+dx,y+dy)]===22)wn++;if(wn>=3&&r<0.5){const q=rnd();obj[i]={t:q<0.3?'ore_copper':q<0.55?'ore_iron':q<0.7?'ore_gold':q<0.85?'ore_mithril':'ore_gem'}}}
   else if(g===2){if(r<0.3)obj[i]={t:'shell'}}}}
 
 // ================= セーブ =================
 const SIMPLE=['tree','palm','pine','deadtree','cactus','rock','ore_copper','ore_iron','ore_gold','ore_gem','ore_mithril','ore_fire','bush','weed','flower','mushroom','herb','shell'];
 function b64(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
 function ub64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function save(){try{const oc=new Uint8Array(W*H),ov=new Uint8Array(W*H),ox=[];
- for(let i=0;i<obj.length;i++){const o=obj[i];if(!o)continue;const si=SIMPLE.indexOf(o.t);
-  if(si>=0&&Object.keys(o).every(k=>k==='t'||k==='v'||k==='h'||k==='sh')&&(o.v||0)<256){oc[i]=si+1;ov[i]=o.v||0}else{const c=Object.assign({},o);delete c.sh;ox.push(i,c)}}
- const o={v:2,seed,day,time,weather,mk:mk_,mkPrev,news,ev,ground:b64(ground),wet:b64(wet),pf:b64(pf),ex:b64(explored),oc:b64(oc),ov:b64(ov),ox,B,TOWNS,DOCKS,LAIR,
-  pl:{x:pl.x,y:pl.y,dir:pl.dir,money:pl.money,bank:pl.bank,en:pl.en,hp:pl.hp,water:pl.water,lv:pl.lv,stats:pl.stats,home:pl.home,eq:pl.eq,bag:pl.bag,maps:pl.maps,bossDay:pl.bossDay},inv,sel,
-  ani:ani.map(a=>({t:a.t,x:a.x,y:a.y,hx:a.hx,hy:a.hy,love:a.love,ready:a.ready,c:a.c,pet:a.pet,name:a.name})),
-  npcs:npcs.filter(n=>!n.merchant).map(n=>({x:n.x,y:n.y,love:n.love,req:n.req,talked:n.talked,asked:n.asked,gifted:n.gifted,done:n.done})),drops};
+const MKEYS=['n','kind','w','h','edge','dark','spawn','gen','entry','dock','arrive','lair','ow'];
+function save(){try{const maps={};
+ for(const id in MAPS){const m=MAPS[id];const oc=new Uint8Array(m.obj.length),ov=new Uint8Array(m.obj.length),ox=[];
+  for(let i=0;i<m.obj.length;i++){const o=m.obj[i];if(!o)continue;const si=SIMPLE.indexOf(o.t);
+   if(si>=0&&Object.keys(o).every(k=>k==='t'||k==='v'||k==='h'||k==='sh')&&(o.v||0)<256){oc[i]=si+1;ov[i]=o.v||0}else{const c=Object.assign({},o);delete c.sh;ox.push(i,c)}}
+  const s={};for(const k of MKEYS)s[k]=m[k];Object.assign(s,{ground:b64(m.ground),wet:b64(m.wet),pf:b64(m.pf),ex:b64(m.ex),oc:b64(oc),ov:b64(ov),ox,B:m.B,towns:m.towns,drops:m.drops,
+   ani:m.ani.map(a=>({t:a.t,x:a.x,y:a.y,hx:a.hx,hy:a.hy,love:a.love,ready:a.ready,c:a.c,pet:a.pet,name:a.name})),
+   npcs:m.npcs.filter(n=>!n.merchant).map(n=>({n:n.d.n,x:n.x,y:n.y,love:n.love,req:n.req,talked:n.talked,asked:n.asked,gifted:n.gifted}))});maps[id]=s}
+ const P={};for(const k of['x','y','dir','money','bank','en','hp','water','lv','stats','home','eq','bag','maps','bossDay','royal','rank','visited'])P[k]=pl[k];P.party=pl.party.map(p=>({c:p.c,n:p.n,lv:p.lv,xp:p.xp}));
+ const o={v:3,seed,cur,day,time,weather,mk:mk_,mkPrev,news,ev,maps,pl:P,inv,sel,LMPOS};
  localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){console.warn(e);return false}}
-function load(){let o;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){o=null}if(!o||o.v!==2)return false;
- try{seed=o.seed;day=o.day;time=o.time;weather=o.weather;mk_=o.mk;mkPrev=o.mkPrev;news=o.news||'';ev=o.ev||{list:[]};
-  ground=ub64(o.ground);wet=ub64(o.wet);pf=ub64(o.pf);explored=o.ex?ub64(o.ex):new Uint8Array(W*H);
-  obj=new Array(W*H).fill(null);const oc=ub64(o.oc),ov=ub64(o.ov);for(let i=0;i<oc.length;i++)if(oc[i]){obj[i]={t:SIMPLE[oc[i]-1]};if(ov[i])obj[i].v=ov[i]}
-  for(let k=0;k<o.ox.length;k+=2)obj[o.ox[k]]=o.ox[k+1];B=o.B;TOWNS=o.TOWNS;DOCKS=o.DOCKS;LAIR=o.LAIR;
-  pl=Object.assign(newPlayer(),o.pl);inv=o.inv;sel=o.sel||0;
-  ani=(o.ani||[]).map(a=>Object.assign({dir:2,tmr:1,vx:0,vy:0,walk:0},a));spawnNpcs();(o.npcs||[]).forEach((s,i)=>{if(npcs[i]&&!npcs[i].merchant)Object.assign(npcs[i],s)});
-  drops=o.drops||[];calcGV();return true}catch(e){console.error(e);return false}}
-function newGame(){pl=newPlayer();day=1;time=6*60;weather='sun';mk_={};MKCATS.forEach(c=>mk_[c]=1);mkPrev=Object.assign({},mk_);news='';ani=[];drops=[];ev={list:[]};mons.length=0;shots.length=0;
+function load(){let o;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){o=null}if(!o||o.v!==3)return false;
+ try{seed=o.seed;day=o.day;time=o.time;weather=o.weather;mk_=o.mk;mkPrev=o.mkPrev;news=o.news||'';ev=o.ev||{list:[]};LMPOS=o.LMPOS||{};MAPS={};
+  for(const id in o.maps){const s=o.maps[id];const ex={};for(const k of MKEYS)if(k!=='n'&&k!=='kind'&&k!=='w'&&k!=='h')ex[k]=s[k];const m=newMap(id,s.n,s.kind,s.w,s.h,ex);
+   m.ground=ub64(s.ground);m.wet=ub64(s.wet);m.pf=ub64(s.pf);m.ex=ub64(s.ex);const oc=ub64(s.oc),ov=ub64(s.ov);
+   for(let i=0;i<oc.length;i++)if(oc[i]){m.obj[i]={t:SIMPLE[oc[i]-1]};if(ov[i])m.obj[i].v=ov[i]}for(let k=0;k<s.ox.length;k+=2)m.obj[s.ox[k]]=s.ox[k+1];
+   m.B=s.B||[];m.towns=s.towns||[];m.drops=s.drops||[];m.ani=(s.ani||[]).map(a=>Object.assign({dir:2,tmr:1,vx:0,vy:0,walk:0},a))}
+  pl=Object.assign(newPlayer(),o.pl);pl.party=(o.pl.party||[]).map(p=>Object.assign({},p));inv=o.inv;sel=o.sel||0;
+  spawnNpcs();for(const id in o.maps)for(const s of(o.maps[id].npcs||[])){const n=MAPS[id].npcs.find(n=>n.d.n===s.n);if(n){const st=n.d.st;Object.assign(n,s);delete n.n;if(st){n.x=st.x*T+8;n.y=st.y*T+12}}}
+  setMap(o.cur&&MAPS[o.cur]?o.cur:'home');return true}catch(e){console.error(e);return false}}
+function newGame(){pl=newPlayer();day=1;time=6*60;weather='sun';mk_={};MKCATS.forEach(c=>mk_[c]=1);mkPrev=Object.assign({},mk_);news='';ev={list:[]};mons.length=0;shots.length=0;
  inv=Array(30).fill(null);sel=0;genWorld((Math.random()*1e9)|0);
  [['hoe',1],['can',1],['axe',1],['pick',1],['hammer',1],['w_wood',1],['turnip_s',12],['bread',3],['potion',2]].forEach(([id,n])=>addItem(id,n,true));
- spawnNpcs();pl.water=canCap();calcStats();markExplored()}
+ spawnNpcs();pl.water=canCap();calcStats();afterEnter()}
 
 // ================= UI =================
 const $=id=>document.getElementById(id);
@@ -1079,7 +1236,8 @@ function buildEq(b){const st=el('div','stats');[['HP',Math.round(pl.hp)+'/'+pl.h
  b.appendChild(el('h3',null,'持っている装備'));let any=false;
  inv.forEach((s,i)=>{if(!s||IT[s.id].k!=='equip')return;any=true;const it=IT[s.id];const r=el('div','row');r.appendChild(ico(s.id));const nm=el('div','nm');nm.appendChild(el('div',null,it.n+'（'+(it.slot==='acc'?'アクセ':SLOTN[it.slot])+'）'));nm.appendChild(el('small',null,statText(it.stat)));r.appendChild(nm);
   r.appendChild(btn('装備する',()=>{equip(i);renderPanel()}));b.appendChild(r)});
- if(!any)b.appendChild(el('p','tip','防具は港町の防具屋・金床でのクラフト・宝箱などで手に入ります。'))}
+ if(!any)b.appendChild(el('p','tip','防具は みなと町の防具屋・金床でのクラフト・宝箱などで手に入ります。'));
+ b.appendChild(el('h3',null,'仲間'));if(!pl.party.length)b.appendChild(el('p','tip','アステル城の冒険者ギルドで仲間を雇えます。'));pl.party.forEach(p=>{const r=el('div','row');r.appendChild(el('div','nm',p.n+'（'+CLS[p.c].n+'）'));r.appendChild(el('div','pr','Lv'+p.lv));b.appendChild(r)})}
 function nearStation(t){const[px,py]=ptile();for(let y=py-3;y<=py+3;y++)for(let x=px-3;x<=px+3;x++)if(inb(x,y)&&obj[idx(x,y)]&&obj[idx(x,y)].t===t)return true;return false}
 function canCraft(r){for(const k in r.need)if(needCount(k)<r.need[k])return false;return true}
 let craftF='all';
@@ -1094,44 +1252,50 @@ function buildCraft(b){b.appendChild(el('p','tip','材料があれば作れま�
    if(IT[r.o].d)nd.appendChild(document.createTextNode('　— '+IT[r.o].d));nm.appendChild(nd);row.appendChild(nm);
    const ok=canCraft(r)&&(!r.st||st[r.st]);const bs=el('div','btns');bs.appendChild(btn('作る',()=>craft(r,1),!ok));if(IT[r.o].st>1)bs.appendChild(btn('×5',()=>craft(r,5),!ok,'alt'));row.appendChild(bs);b.appendChild(row)})}}
 function craft(r,times){let made=0;for(let t=0;t<times;t++){if(!canCraft(r))break;for(const k in r.need)consumeNeed(k,r.need[k]);addItem(r.o,r.n,true);made++}if(made)toast(IT[r.o].n+'を'+(r.n*made)+'個作った');renderPanel()}
-function markExplored(){const[px,py]=ptile();const R=12;for(let y=py-R;y<=py+R;y++)for(let x=px-R;x<=px+R;x++)if(inb(x,y)&&(x-px)*(x-px)+(y-py)*(y-py)<=R*R)explored[idx(x,y)]=1}
+function markExplored(){const[px,py]=ptile();const R=cur==='over'?7:12;for(let y=py-R;y<=py+R;y++)for(let x=px-R;x<=px+R;x++)if(inb(x,y)&&(x-px)*(x-px)+(y-py)*(y-py)<=R*R)explored[idx(x,y)]=1}
 function countWarps(){let n=0;for(const o of obj)if(o&&o.t==='warp'&&!o.fixed)n++;return n}
-function buildMap(b){const c=document.createElement('canvas');c.width=W*2;c.height=H*2;c.id='mapc';const g=c.getContext('2d');const im=g.createImageData(W*2,H*2);const d=im.data;
+function mapCanvas(m,sc){const c=document.createElement('canvas');c.width=m.w*sc;c.height=m.h*sc;c.className='mapc';const g=c.getContext('2d');const im=g.createImageData(c.width,c.height);const d=im.data;
  const rgb=MAPC.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);let col;if(!explored[i])col=[28,26,42];else{const o=obj[i];col=rgb[ground[i]];if(o){if(o.t==='bld')col=[200,70,60];else if(TREES[o.t])col=[40,100,40];else if(ROCKS[o.t])col=[110,110,120];else if(o.t==='ruin')col=[90,90,80];else if(isPlaced(o))col=[230,210,170]}}
-  for(let yy=0;yy<2;yy++)for(let xx=0;xx<2;xx++){const p=((y*2+yy)*W*2+(x*2+xx))*4;d[p]=col[0];d[p+1]=col[1];d[p+2]=col[2];d[p+3]=255}}
- g.putImageData(im,0,0);
- const mark=(x,y,c,s)=>{g.fillStyle='#1e1a26';g.fillRect(x*2-s-1,y*2-s-1,s*2+3,s*2+3);g.fillStyle=c;g.fillRect(x*2-s,y*2-s,s*2+1,s*2+1)};
- g.font='bold 14px DotGothic16, monospace';g.textAlign='center';
- for(const t of TOWNS){g.fillStyle='#1e1a26';g.fillText(t.n,t.cx*2+1,t.y0*2-5);g.fillStyle='#fff3a0';g.fillText(t.n,t.cx*2,t.y0*2-6)}
- for(let i=0;i<obj.length;i++){const o=obj[i];if(o&&o.t==='warp'&&explored[i])mark(i%W,(i/W)|0,'#5ab0f0',2)}
- if(pl.home)mark(pl.home.x,pl.home.y,'#f2a020',3);
- for(const m of pl.maps){g.strokeStyle='#e2302a';g.lineWidth=3;g.beginPath();g.moveTo(m.x*2-6,m.y*2-6);g.lineTo(m.x*2+6,m.y*2+6);g.moveTo(m.x*2+6,m.y*2-6);g.lineTo(m.x*2-6,m.y*2+6);g.stroke()}
- for(const e of ev.list)if(e.x!=null&&!e.done){g.fillStyle='#1e1a26';g.fillText('★',e.x*2+1,e.y*2+6);g.fillStyle='#ffe04a';g.fillText('★',e.x*2,e.y*2+5)}
- if(explored[idx(LAIR.x,LAIR.y)]){g.fillStyle='#d88af0';g.fillText('竜',LAIR.x*2,LAIR.y*2+5)}
- const[px,py]=ptile();mark(px,py,'#ff3a3a',3);
- b.appendChild(el('p','tip','赤＝あなた　オレンジ＝家　青＝ワープ石　★＝できごと　×＝宝のありか。歩いた場所が地図に記録されます。'));b.appendChild(c)}
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const i=y*m.w+x;let col;if(!m.ex[i])col=[28,26,42];else{const o=m.obj[i];col=rgb[m.ground[i]]||[255,0,255];if(o){if(o.t==='bld'||o.t==='lm')col=[200,70,60];else if(TREES[o.t])col=[40,100,40];else if(ROCKS[o.t])col=[110,110,120];else if(o.t==='ruin'||o.t==='wall_stone')col=[90,90,80];else if(isPlaced(o))col=[230,210,170]}}
+  for(let yy=0;yy<sc;yy++)for(let xx=0;xx<sc;xx++){const p=((y*sc+yy)*c.width+(x*sc+xx))*4;d[p]=col[0];d[p+1]=col[1];d[p+2]=col[2];d[p+3]=255}}
+ g.putImageData(im,0,0);g.font='bold 13px DotGothic16, monospace';g.textAlign='center';return{c,g}}
+function mapMark(g,x,y,sc,c,s){g.fillStyle='#1e1a26';g.fillRect(x*sc+sc/2-s-1,y*sc+sc/2-s-1,s*2+2,s*2+2);g.fillStyle=c;g.fillRect(x*sc+sc/2-s,y*sc+sc/2-s,s*2,s*2)}
+function mapText(g,t,x,y,c){g.fillStyle='#1e1a26';g.fillText(t,x+1,y+1);g.fillStyle=c;g.fillText(t,x,y)}
+function buildMap(b){const ov=MAPS.over,sc=6;const{c,g}=mapCanvas(ov,sc);
+ for(const id in MAPS){const m=MAPS[id];if(!m.ow)continue;const i=m.ow.y*ov.w+m.ow.x;if(!ov.ex[i]&&!pl.visited[id])continue;mapText(g,m.n,m.ow.x*sc+3,m.ow.y*sc-4,pl.visited[id]?'#fff3a0':'#c8c0d8')}
+ for(const e of ev.list)if(e.m&&!e.done){const p=MAPS[e.m].ow;mapText(g,'★',p.x*sc+16,p.y*sc+8,'#ffe04a')}
+ for(const t of pl.maps){const p=MAPS[t.m].ow;mapText(g,'×',p.x*sc-8,p.y*sc+8,'#ff4a3a')}
+ const me=cur==='over'?ptile():[CM.ow.x,CM.ow.y];mapMark(g,me[0],me[1],sc,'#ff3a3a',3);
+ b.appendChild(el('p','tip','赤＝あなた　★＝できごとの場所　×＝宝のありか。ワールドマップを歩いて、町・城・洞窟などの印に触れると中に入れます。中のマップの端まで歩くとワールドマップに戻ります。'));
+ if(cur!=='over'){const s2=Math.max(2,Math.floor(540/Math.max(W,H)));const L=mapCanvas(CM,s2);
+  for(let i=0;i<obj.length;i++){const o=obj[i];if(o&&(o.t==='warp'||o.t==='exitp'||o.t==='dock')&&explored[i])mapMark(L.g,i%W,(i/W)|0,s2,'#5ab0f0',2)}
+  if(pl.home&&pl.home.m===cur)mapMark(L.g,pl.home.x,pl.home.y,s2,'#f2a020',3);
+  for(const t of pl.maps)if(t.m===cur)mapText(L.g,'×',t.x*s2+s2/2,t.y*s2+s2,'#ff4a3a');
+  for(const e of ev.list)if(e.m===cur&&!e.done&&e.x!=null)mapText(L.g,'★',e.x*s2+s2/2,e.y*s2+s2,'#ffe04a');
+  const[px,py]=ptile();mapMark(L.g,px,py,s2,'#ff3a3a',3);b.appendChild(el('h3',null,'現在地：'+CM.n));b.appendChild(L.c)}
+ b.appendChild(el('h3',null,'ワールドマップ'));b.appendChild(c)}
 function buildEv(b){b.appendChild(el('h3',null,day+'日目のできごと'));if(!ev.list.length)b.appendChild(el('p','tip','今日は特に何もない、おだやかな日。'));
  ev.list.forEach(e=>b.appendChild(el('div','row',(e.done?'✔ ':'・')+e.txt)));
  if(ev.bounty){const bo=ev.bounty;b.appendChild(el('p',null,'討伐依頼の進み具合：'+EN[bo.k].n+' '+bo.n+'/'+bo.need+(bo.n>=bo.need?'（達成！）':'')))}
  const nf=7-(day%7);b.appendChild(el('h3',null,'お祭りカレンダー'));b.appendChild(el('p',null,nf===7?'今日がお祭り！':'次のお祭りまであと'+nf+'日（7日ごと）'));
  b.appendChild(el('p','tip','お祭り：収穫祭→釣り大会→鉱石市→グルメ祭→職人市→魔物狩り祭の順。その日は対象の品が2倍で売れます。'));
- b.appendChild(el('h3',null,'ドラゴン'));b.appendChild(el('p',null,day>=pl.bossDay?'火山島の頂上にドラゴンがいる…（港町の渡し船から行ける）':'ドラゴンは'+(pl.bossDay-day)+'日後に戻ってくる'))}
+ b.appendChild(el('h3',null,'王の依頼（称号：'+rankName()+'）'));const R0=pl.royal;b.appendChild(el('p',null,R0?(R0.k==='kill'?EN[R0.t].n+'を退治 '+R0.n+'/'+R0.need:IT[R0.id].n+'を'+R0.q+'個 献上')+'（ほうび '+R0.rw+'G）':'アステル城の王様に話しかけると依頼がもらえる'));
+ b.appendChild(el('h3',null,'ドラゴン'));b.appendChild(el('p',null,day>=pl.bossDay?'ほのお島の頂上にドラゴンがいる…（みなと町の渡し船から行ける）':'ドラゴンは'+(pl.bossDay-day)+'日後に戻ってくる'))}
 function arrow(c){const a=mk_[c]||1,p=(mkPrev&&mkPrev[c])||1;if(a>p*1.02)return['▲','up'];if(a<p*0.98)return['▼','dn'];return['－','']}
 function buildMarket(b){b.appendChild(el('p','tip','相場は毎朝変わります。高いときに売るのがコツ。各お店は得意分野を15%高く買い取ります。出荷箱は翌朝の精算です。'));
  if(news)b.appendChild(el('p',null,'📰 '+news));if(ev.fest)b.appendChild(el('p','up','🎉 '+ev.fest.n+'：'+CATN[ev.fest.c]+'が2倍！'));
  MKCATS.forEach(c=>{const r=el('div','row');r.appendChild(el('div','nm',CATN[c]));const[a,cl]=arrow(c);const p=el('div','pr',Math.round((mk_[c]||1)*100)+'% ');p.appendChild(el('span',cl,a));r.appendChild(p);b.appendChild(r)})}
 const GOALS=[['所持金 1,000G',()=>pl.money+pl.bank>=1000],['所持金 10,000G',()=>pl.money+pl.bank>=10000],['所持金 100,000G',()=>pl.money+pl.bank>=100000],['億万長者（1,000,000G）',()=>pl.money+pl.bank>=1000000],
- ['魚を10匹釣る',()=>pl.stats.fish>=10],['作物を100個収穫',()=>pl.stats.crops>=100],['動物を3匹飼う',()=>ani.length>=3],['依頼を10回達成',()=>pl.stats.req>=10],
+ ['魚を10匹釣る',()=>pl.stats.fish>=10],['作物を100個収穫',()=>pl.stats.crops>=100],['動物を3匹飼う',()=>Object.values(MAPS).reduce((a,m)=>a+m.ani.length,0)>=3],['依頼を10回達成',()=>pl.stats.req>=10],
  ['魔物を50体倒す',()=>pl.stats.kills>=50],['宝箱を10個開ける',()=>pl.stats.chests>=10],['宝の地図のお宝を掘り当てる',()=>pl.stats.treasure>=1],['防具を全身そろえる',()=>!!(pl.eq.head&&pl.eq.body&&pl.eq.feet)],
  ['竜の装備を手に入れる',()=>['dragon_h','dragon_b','dragon_f','w_dragon','b_dragon','a_dragon'].some(id=>countItem(id)||Object.values(pl.eq).includes(id))],['ドラゴンを倒す',()=>pl.stats.boss>=1],
- ['道具をひとつ金にする',()=>Object.values(pl.lv).some(v=>v>=3)],['すべての道具を金にする',()=>Object.values(pl.lv).every(v=>v>=3)],['誰かと♥10になる',()=>npcs.some(n=>n.love>=1000)],['島の4分の1を探検する',()=>{let n=0;for(let i=0;i<explored.length;i+=7)n+=explored[i];return n*7>W*H*0.25}]];
+ ['道具をひとつ金にする',()=>Object.values(pl.lv).some(v=>v>=3)],['すべての道具を金にする',()=>Object.values(pl.lv).every(v=>v>=3)],['誰かと♥10になる',()=>allNpcs().some(n=>n.love>=1000)],['すべての場所を訪れる',()=>LMDEF.every(([id])=>pl.visited[id])],['仲間を3人そろえる',()=>pl.party.length>=3],['王の依頼を5回達成',()=>pl.rank>=5]];
 function buildRec(b){const s=pl.stats;[['経過日数',day+'日'],['これまでの総収入',s.earned.toLocaleString()+'G'],['出荷した数',s.shipped+'個'],['釣った魚',s.fish+'匹'],['収穫した作物',s.crops+'個'],['切った木',s.trees+'本'],['砕いた岩',s.ore+'個'],['倒した魔物',s.kills+'体'],['開けた宝箱',s.chests+'個'],['達成した依頼',s.req+'回'],['宝くじの当選',s.lotto+'回']]
   .forEach(([k,v])=>{const r=el('div','row');r.appendChild(el('div','nm',k));r.appendChild(el('div','pr',v));b.appendChild(r)});
- b.appendChild(el('h3',null,'住民との仲'));npcs.filter(n=>!n.merchant).forEach(n=>{const r=el('div','row');r.appendChild(el('div','nm',n.d.n+'（'+TOWNS[n.d.town].n+'）'+(n.req?'（依頼：'+IT[n.req.id].n+'×'+n.req.q+'）':'')));r.appendChild(el('div','pr',hearts(n)));b.appendChild(r)});
- if(ani.length){b.appendChild(el('h3',null,'動物たち'));ani.forEach(a=>{const r=el('div','row');r.appendChild(el('div','nm',a.name+'（'+ADEF[a.t].n+'）'));r.appendChild(el('div','pr','♥'+Math.floor(a.love/100)));b.appendChild(r)})}
+ b.appendChild(el('h3',null,'住民との仲'));allNpcs().forEach(n=>{const r=el('div','row');r.appendChild(el('div','nm',n.d.n+'（'+MAPS[n.d.m].n+'）'+(n.req?'（依頼：'+IT[n.req.id].n+'×'+n.req.q+'）':'')));r.appendChild(el('div','pr',hearts(n)));b.appendChild(r)});
+ const AA=[];for(const id in MAPS)AA.push(...MAPS[id].ani);if(AA.length){b.appendChild(el('h3',null,'動物たち'));AA.forEach(a=>{const r=el('div','row');r.appendChild(el('div','nm',a.name+'（'+ADEF[a.t].n+'）'));r.appendChild(el('div','pr','♥'+Math.floor(a.love/100)));b.appendChild(r)})}
  b.appendChild(el('h3',null,'目標（おまけ）'));GOALS.forEach(([k,f])=>{const ok=f();const r=el('div','row');r.appendChild(el('div','nm '+(ok?'up':''),(ok?'★ ':'☆ ')+k));b.appendChild(r)})}
-const HELP='【操作】\n移動：WASD / 矢印キー（Shiftで走る）\n使う・調べる・攻撃：Space / J / Enter（押しっぱなしで連続）\n持ち物の切り替え：1〜0 キー / マウスホイール / Q・R\nメニュー：I / Tab / E　地図：M　閉じる：Esc\nマウス：となりのマスをクリック（弓や杖はクリックした方向に撃つ）\nスマホ：左のスティックで移動、「使う」ボタンで行動\n\n【お金の稼ぎ方】\n・畑、釣り、採掘、林業、牧場、加工、料理\n・住民の依頼、討伐依頼、宝箱、宝の地図\n・相場とお祭り（7日ごと）で売りどきを狙う\n・銀行の利息、宝くじ…\n\n【冒険】\n・島はとても広い。北に山と雪原、西に森、南西に沼、南東に砂漠\n・南の港町には防具屋・武器屋・道具屋と、火山島・宝島への渡し船\n・夜や危険な場所には魔物が出る。町・家の近く・明かりのそばは安全\n・遺跡の宝箱、火山島のドラゴン…\n・ワープ石を置けば拠点どうしを一瞬で移動\n\n建物は自由に建てて壊せます（ハンマーで回収）。橋や埋め立て土で地形も変えられます。好きなように暮らしてください！';
+const HELP='【操作】\n移動：WASD / 矢印キー（Shiftで走る）\n使う・調べる・攻撃：Space / J / Enter（押しっぱなしで連続）\n持ち物の切り替え：1〜0 キー / マウスホイール / Q・R\nメニュー：I / Tab / E　地図：M　閉じる：Esc\nマウス：となりのマスをクリック（弓や杖はクリックした方向に撃つ）\nスマホ：左のスティックで移動、「使う」ボタンで行動\n\n【ワールドマップ】\n・外に出るとワールドマップ。町・城・洞窟・森・塔などの印に触れると中に入れる\n・中のマップの端まで歩く（洞窟は出口に乗る）とワールドマップに戻る\n・アステル城：王様の依頼、冒険者ギルド（仲間を雇う）、宿屋\n・みなと町：防具屋・武器屋・道具屋、島への渡し船\n・仲間はあなたの後ろをついて歩き、一緒に戦う\n\n【お金の稼ぎ方】\n・畑、釣り、採掘、林業、牧場、加工、料理\n・住民の依頼、王の依頼、討伐依頼、宝箱、宝の地図\n・相場とお祭り（7日ごと）で売りどきを狙う\n・銀行の利息、宝くじ…\n\n町や城・家の中は安全。外のフィールドや洞窟には魔物が出る（明かりのそばは安全）。\n建物は自由に建てて壊せます（ハンマーで回収）。好きなように暮らしてください！';
 function buildSys(b){b.appendChild(btn('いま保存する',()=>{toast(save()?'保存しました':'保存できませんでした')}));b.appendChild(document.createTextNode(' '));
  b.appendChild(btn('新しい島で最初から',()=>{closePanel();showDialog('確認','今のデータを消して、新しい島で始めますか？\n（元には戻せません）',[['新しい島へ',()=>{closeDialog();try{localStorage.removeItem(KEY)}catch(e){}newGame();save();toast('新しい島にやってきた！')}],['やめる',closeDialog]])},false,'alt'));
  b.appendChild(el('p','tip','データはこのブラウザに自動保存されます（毎朝・1分ごと）。'));const p=el('div','detail');p.style.whiteSpace='pre-wrap';p.textContent=HELP;b.appendChild(p)}
@@ -1169,13 +1333,13 @@ function sell(i,n){const s=inv[i];if(!s)return;const pr=sellPrice(s.id,shopKind)
 function bank(v){if(v>0){v=Math.min(v,pl.money);pl.money-=v;pl.bank+=v}else{v=Math.min(-v,pl.bank);pl.bank-=v;pl.money+=v}renderPanel()}
 function lotto(n){let win=0,best='';for(let k=0;k<n;k++){if(pl.money<200)break;pl.money-=200;const r=rnd()*(1-ST.luck*0.01);let w=0;if(r<0.001)w=50000;else if(r<0.016)w=3000;else if(r<0.096)w=300;if(w){win+=w;pl.stats.lotto++;if(w>=3000)best=w>=50000?'1等':'2等'}}
  if(win){pl.money+=win;pl.stats.earned+=win;toast((best?best+'当選！！ ':'当たり！ ')+'+'+win+'G')}else toast('ハズレ…');renderPanel()}
-function openFerry(fromIsland){const dest=fromIsland?[['みなと町へ帰る',0,DOCKS.port]]:[['火山島（溶岩ゴーレム・ドラゴン）',500,DOCKS.volcano],['宝島（遺跡と宝箱）',300,DOCKS.treasure]];
+function openFerry(fromIsland){const dest=fromIsland?[['みなと町へ帰る',0,'port']]:[['ほのお島（溶岩ゴーレム・ドラゴン）',500,'volcano'],['たから島（遺跡と宝箱）',300,'treasure']];
  showPanel(fromIsland?'船着き場':'渡し船',b=>{b.appendChild(el('p','tip',fromIsland?'「帰りの船はタダだよ」':'「どこへ行くんだい？ 帰りは島の船着き場から乗ってくれ」'));moneyLine(b);
-  dest.forEach(([n,c,p])=>{const r=el('div','row');r.appendChild(el('div','nm',n));r.appendChild(el('div','pr',c?c+'G':'無料'));r.appendChild(btn('乗る',()=>{if(pl.money<c)return;pl.money-=c;closePanel();travel(()=>{pl.x=p.x*T+8;pl.y=p.y*T+12})},pl.money<c));b.appendChild(r)})})}
-function openWarp(from){const list=[];for(let i=0;i<obj.length;i++){const o=obj[i];if(o&&o.t==='warp'&&o!==from)list.push({o,x:i%W,y:(i/W)|0})}
+  dest.forEach(([n,c,id])=>{const r=el('div','row');r.appendChild(el('div','nm',n));r.appendChild(el('div','pr',c?c+'G':'無料'));r.appendChild(btn('乗る',()=>{if(pl.money<c)return;pl.money-=c;closePanel();travel(()=>{const m=MAPS[id];const p=id==='port'?m.arrive:m.dock;enterMap(id,p.x,p.y)})},pl.money<c));b.appendChild(r)})})}
+function openWarp(from){const list=[];for(const id in MAPS){const m=MAPS[id];for(let i=0;i<m.obj.length;i++){const o=m.obj[i];if(o&&o.t==='warp'&&o!==from)list.push({o,m:id,x:i%m.w,y:(i/m.w)|0})}}
  showPanel('ワープ石',b=>{b.appendChild(el('p','tip','ワープ石どうしを一瞬で移動できます。'));
   if(!from.fixed)b.appendChild(btn('この石の名前を変える（'+(from.text||'無名')+'）',()=>{closePanel();editText(from,'ワープ石の名前')},false,'alt'));
-  list.forEach(w=>{const r=el('div','row');r.appendChild(el('div','nm',(w.o.text||'無名の石')+(w.o.fixed?'（町）':'')));r.appendChild(btn('ワープ',()=>{closePanel();travel(()=>{for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]])if(!solidTile(w.x+dx,w.y+dy)){pl.x=(w.x+dx)*T+8;pl.y=(w.y+dy)*T+12;break}})}));b.appendChild(r)})})}
+  list.forEach(w=>{const r=el('div','row');r.appendChild(el('div','nm',(w.o.text||'無名の石')+'（'+MAPS[w.m].n+'）'));r.appendChild(btn('ワープ',()=>{closePanel();travel(()=>enterMap(w.m,w.x,w.y+1))}));b.appendChild(r)})})}
 
 let storeObj=null,storeKind='chest';
 function openStore(o,k){storeObj=o;storeKind=k;showPanel(k==='chest'?'チェスト':'出荷箱',buildStore)}
@@ -1197,9 +1361,9 @@ function editText(o,title){showDialog(title,'',[['決定',()=>{o.text=inp.value.
 
 let hudCache='';
 function updateHUD(){const hh=Math.floor(time/60)%24,mm=Math.floor(time%60/10)*10;const wi={sun:'☀',cloud:'☁',rain:'☂',storm:'⚡'}[weather];
- const hi=heldIt();const s=pl.money+'|'+day+'|'+hh+'|'+mm+'|'+weather+'|'+Math.round(pl.en)+'|'+Math.round(pl.hp)+'|'+pl.hpMax+'|'+pl.water+'|'+(hi&&hi.id)+'|'+(ev&&ev.list.length)+'|'+ST.atk+ST.def;
+ const hi=heldIt();const s=pl.money+'|'+day+'|'+hh+'|'+mm+'|'+weather+'|'+Math.round(pl.en)+'|'+Math.round(pl.hp)+'|'+pl.hpMax+'|'+pl.water+'|'+(hi&&hi.id)+'|'+(ev&&ev.list.length)+'|'+ST.atk+ST.def+'|'+cur;
  if(s!==hudCache){hudCache=s;$('hMoney').textContent=pl.money.toLocaleString()+' G';$('hTime').textContent=day+'日目 '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' '+wi;
-  $('hEn').style.width=(pl.en/pl.enMax*100)+'%';$('hHp').style.width=(Math.max(0,pl.hp)/pl.hpMax*100)+'%';
+  $('hEn').style.width=(pl.en/pl.enMax*100)+'%';$('hLoc').textContent='📍 '+CM.n;$('hHp').style.width=(Math.max(0,pl.hp)/pl.hpMax*100)+'%';
   $('hSub').textContent=hi&&hi.id==='can'?'水 '+pl.water+'/'+canCap():hi&&hi.k==='weapon'?'攻撃 '+(hi.atk+ST.atk)+'　防御 '+ST.def:'';
   $('hEv').textContent=ev&&ev.fest?'🎉 '+ev.fest.n:(ev&&ev.list.length?'📜 できごと '+ev.list.length+'件（メニュー）':'')}
  if(dirtyHot){dirtyHot=false;const hb=$('hotbar');hb.innerHTML='';for(let i=0;i<10;i++){const d=slotEl(inv[i]);d.appendChild(el('span','k',(i+1)%10));if(i===sel)d.classList.add('sel');d.onclick=()=>{sel=i;dirtyHot=true};hb.appendChild(d)}}
@@ -1267,8 +1431,11 @@ function update(dt){anim+=dt;
   const run=keys.shift||pl.run;const sp=64*(run?1.65:1)*(pl.en<=0?0.6:1)*(1+ST.spd/100);
   const nx=pl.x+mx*sp*dt;if(boxFree(nx,pl.y))pl.x=nx;const ny=pl.y+my*sp*dt;if(boxFree(pl.x,ny))pl.y=ny;
   pl.dir=Math.abs(mx)>Math.abs(my)?(mx>0?2:3):(my>0?0:1);pl.moving=true;pl.walk+=dt*(run?13:8.5)}else pl.moving=false;
+ {const[qx,qy]=ptile();const key=qx+','+qy;if(lockKey&&lockKey!==key)lockKey=null;
+  if(!lockKey&&inb(qx,qy)){const o=obj[idx(qx,qy)];if(o&&(o.t==='lm'||o.t==='exitp')){lockKey=key;if(o.t==='lm')enterLM(o);else exitToOver();return}}
+  if(CM.edge&&(qx<=0||qy<=0||qx>=W-1||qy>=H-1)){exitToOver();return}}
  if((keys[' ']||keys.j||keys.enter||touchA||mouseHold)&&actCd<=0&&lastTool&&!fishS)act();
- updateFish(dt);updateEntities(dt);updateMons(dt);trySpawn(dt);updateEvents();
+ updateFish(dt);updateEntities(dt);updateParty(dt);updateMons(dt);trySpawn(dt);updateEvents();
  const mag=ST.mag?48:12;
  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.cd-=dt;if(d.cd>0)continue;const ddx=pl.x-d.x,ddy=pl.y-d.y,dd=Math.hypot(ddx,ddy);
   if(ST.mag&&dd<mag&&dd>4){d.x+=ddx/dd*120*dt;d.y+=ddy/dd*120*dt}
@@ -1297,6 +1464,7 @@ function drawObj(o,tx,ty){const sh=o.sh>0?Math.round(Math.sin(anim*60)*1.5):0;if
  case'star':blitB(objSprite('star',Math.floor(anim*4)%2),tx,ty,0,Math.round(Math.sin(anim*3)*1.5));break;
  case'lostcat':blitB(aniSpr('cat',Math.floor(anim*2)%2,false),tx,ty);break;
  case'sign':blitB(objSprite('sign'),tx,ty);break;
+ case'lm':blitB(lmSpr(o.k),tx,ty);break;
  default:blitB(objSprite(o.t,o.v||0),tx,ty,sh,0)}
  if((o.it&&now()>=o.done)||(o.t==='hive'&&o.ready)){const ic=iconCanvas(o.t==='hive'?'honey':o.it);const by=ty*T-18+Math.round(Math.sin(anim*4)*1.5);bx.fillStyle='#fbf4e2';bx.fillRect(tx*T-1,by-1,20,20);bx.fillStyle='#1e1a26';bx.fillRect(tx*T-1,by+19,20,1);bx.drawImage(ic,tx*T,by)}}
 function drawChar(e,spr){const f=e.moving?[1,0,2,0][Math.floor(e.walk)%4]:0;const s=spr[e.dir][f];bx.fillStyle='rgba(0,0,0,.22)';bx.fillRect(Math.round(e.x)-5,Math.round(e.y)-1,10,2);bx.drawImage(s,Math.round(e.x)-9,Math.round(e.y)-19)}
@@ -1313,12 +1481,13 @@ function render(){const tW=W*T,tH=H*T;
   if(isWater(g)||g===17){s=GW[g][(fr+gv[i])%3];bx.drawImage(s,x*T,y*T);if(g===17)continue;
    if(land(x,y-1)){bx.fillStyle='rgba(10,30,70,.35)';bx.fillRect(x*T,y*T,16,3);bx.fillStyle='rgba(220,240,255,.7)';bx.fillRect(x*T,y*T+3+((fr+x)%2),16,1)}
    bx.fillStyle='rgba(220,240,255,.55)';if(land(x,y+1))bx.fillRect(x*T,y*T+15,16,1);if(land(x-1,y))bx.fillRect(x*T,y*T,1,16);if(land(x+1,y))bx.fillRect(x*T+15,y*T,1,16)}
-  else{if(g===5)s=wet[i]?GTW[gv[i]]:GS[5][gv[i]];else s=GS[g][gv[i]];bx.drawImage(s,x*T,y*T)}}
+  else{if(g===5)s=wet[i]?GTW[gv[i]]:GS[5][gv[i]];else s=GS[g][gv[i]];bx.drawImage(s,x*T,y*T);if(g===10&&cur==='over')bx.drawImage(S_('owt',owTreeSpr),x*T+(gv[i]&1?1:3),y*T)}}
  const list=[];
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=obj[idx(x,y)];if(!o||o.t==='bld')continue;if(FLAT.has(o.t))drawObj(o,x,y);else list.push({k:y*T+15,o,x,y})}
  for(const b of B){if((b.x+b.w)*T<camX-8||b.x*T>camX+VW+8||(b.y+b.h)*T<camY||b.y*T-30>camY+VH)continue;list.push({k:(b.y+b.h)*T-1,b})}
  for(const d of drops)list.push({k:d.y,d});for(const a of ani)list.push({k:a.y,a});for(const n of npcs)if(!n.hidden)list.push({k:n.y,n});
  for(const m of mons)if(Math.abs(m.x-pl.x)<VW&&Math.abs(m.y-pl.y)<VH)list.push({k:m.y,m});
+ for(const p of pl.party)if(p.x!=null)list.push({k:p.y-0.1,f:p});
  list.push({k:pl.y,p:1});list.sort((a,b)=>a.k-b.k);
  const[tx,ty]=target();
  for(const it of list){
@@ -1328,11 +1497,12 @@ function render(){const tW=W*T,tH=H*T;
   else if(it.a){const a=it.a;const left=a.vx<0||(a.vx===0&&a.dir===3);const s=aniSpr(a.t,a.moving?Math.floor(a.walk)%2:0,left);bx.fillStyle='rgba(0,0,0,.2)';bx.fillRect(Math.round(a.x)-6,Math.round(a.y)-1,12,2);bx.drawImage(s,Math.round(a.x-s.width/2),Math.round(a.y-s.height+1));
    if(a.ready){bx.fillStyle='#fbf4e2';bx.fillRect(Math.round(a.x)-1,Math.round(a.y-s.height-6),3,4)}}
   else if(it.n){drawChar(it.n,it.n.spr);if(it.n.merchant){bx.fillStyle='#ffcf4a';bx.fillRect(Math.round(it.n.x)-1,Math.round(it.n.y)-28,3,5);bx.fillRect(Math.round(it.n.x)-1,Math.round(it.n.y)-22,3,2)}}
+  else if(it.f)drawChar(it.f,pSpr(it.f.c));
   else if(it.m)drawMon(it.m);
   else{if(!(pl.iframe>0&&Math.floor(anim*20)%2))drawChar(pl,PSPR);drawHeld()}}
- for(const s of shots){if(s.k==='arrow'){bx.fillStyle='#e8e0c8';const l=6;bx.fillRect(Math.round(s.x-(s.vx?l/2:0.5)),Math.round(s.y-(s.vy?l/2:0.5)),s.vx?l:1,s.vy?l:1)}
+ for(const s of shots){if(s.k==='arrow'){const sp=Math.hypot(s.vx,s.vy)||1;bx.strokeStyle='#e8e0c8';bx.lineWidth=1;bx.beginPath();bx.moveTo(s.x-s.vx/sp*4,s.y-s.vy/sp*4);bx.lineTo(s.x+s.vx/sp*4,s.y+s.vy/sp*4);bx.stroke()}
   else{const c=s.k==='star'?'#ffe04a':s.k==='dfire'?'#ff5a2a':'#ff8a2a';const z=s.k==='dfire'?6:4;bx.fillStyle=c;bx.fillRect(Math.round(s.x)-z/2,Math.round(s.y)-z/2,z,z);bx.fillStyle='#fff3a0';bx.fillRect(Math.round(s.x)-1,Math.round(s.y)-1,2,2)}}
- if(ev&&ev.fest){const t=TOWNS[0];const cols=['#e24a3a','#f2c94c','#4a90d0','#7be07b'];for(let x=t.x0*T;x<(t.x1+1)*T;x+=6){const y=(t.y1-4)*T+Math.round(Math.sin(x/30)*3);bx.fillStyle=cols[(x/6|0)%4];bx.fillRect(x,y,4,2);bx.fillRect(x+1,y+2,2,2)}}
+ if(ev&&ev.fest&&cur==='town'&&TOWNS[0]){const t=TOWNS[0];const cols=['#e24a3a','#f2c94c','#4a90d0','#7be07b'];for(let x=t.x0*T;x<(t.x1+1)*T;x+=6){const y=(t.y1-4)*T+Math.round(Math.sin(x/30)*3);bx.fillStyle=cols[(x/6|0)%4];bx.fillRect(x,y,4,2);bx.fillRect(x+1,y+2,2,2)}}
  if(!paused&&!fishS){const a=0.5+Math.sin(anim*6)*0.25;bx.strokeStyle='rgba(255,255,255,'+a+')';bx.lineWidth=1;bx.strokeRect(tx*T+0.5,ty*T+0.5,15,15)}
  if(fishS){const f=fishS;const bxp=f.tx*T+8,byp=f.ty*T+8+Math.round(Math.sin(anim*5)*(f.st==='bite'?2:1));
   bx.strokeStyle='rgba(240,240,240,.8)';bx.beginPath();const hx=pl.x+DV[pl.dir][0]*10,hy=pl.y-18+DV[pl.dir][1]*4;bx.moveTo(hx,hy);bx.lineTo(bxp,byp);bx.stroke();
@@ -1341,13 +1511,14 @@ function render(){const tW=W*T,tH=H*T;
   if(f.st==='game'){const w=56,x=Math.round(pl.x-w/2),y=Math.round(pl.y-36);bx.fillStyle='#1e1a26';bx.fillRect(x-2,y-2,w+4,10);bx.fillStyle='#3a3454';bx.fillRect(x,y,w,6);
    bx.fillStyle=f.rare?'#ffcf4a':'#7be07b';bx.fillRect(x+Math.round(f.z[0]*w),y,Math.max(2,Math.round((f.z[1]-f.z[0])*w)),6);bx.fillStyle='#fff';bx.fillRect(x+Math.round(f.pos*w)-1,y-2,2,10)}}
  bx.font='8px DotGothic16, monospace';bx.textAlign='center';
+ if(cur==='over'){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=obj[idx(x,y)];if(o&&o.t==='lm'){const n=MAPS[o.to].n;const w=n.length*8+4;bx.fillStyle='rgba(20,18,31,.75)';bx.fillRect(x*T+8-w/2,y*T-17,w,10);bx.fillStyle='#fff3a0';bx.fillText(n,x*T+8,y*T-9)}}}
  for(const p of parts){if(p.txt){bx.globalAlpha=Math.min(1,p.life*2);bx.fillStyle='#1e1a26';bx.fillText(p.txt,p.x+1,p.y+1);bx.fillStyle=p.c;bx.fillText(p.txt,p.x,p.y);bx.globalAlpha=1}else{bx.fillStyle=p.c;bx.fillRect(Math.round(p.x),Math.round(p.y),2,2)}}
  bx.setTransform(1,0,0,1,0,0);
  const pg=ground[idx(clamp(Math.floor(pl.x/T),0,W-1),clamp(Math.floor(pl.y/T),0,H-1))];
- if(weather==='rain'||weather==='storm'){const snow=pg===13;bx.fillStyle='rgba(30,40,80,'+(weather==='storm'?.22:.12)+')';bx.fillRect(0,0,VW,VH);bx.fillStyle=snow?'rgba(255,255,255,.85)':'rgba(200,220,255,.55)';
+ if((weather==='rain'||weather==='storm')&&!CM.dark){const snow=pg===13;bx.fillStyle='rgba(30,40,80,'+(weather==='storm'?.22:.12)+')';bx.fillRect(0,0,VW,VH);bx.fillStyle=snow?'rgba(255,255,255,.85)':'rgba(200,220,255,.55)';
   const n=Math.floor(VW*VH/(weather==='storm'?1000:1800));for(let i=0;i<n;i++){const sx=(hash2(i,1,3)*VW+anim*(snow?20:weather==='storm'?120:60)+Math.sin(anim+i)*(snow?6:0)+VW*10)%VW,sy=(hash2(i,2,3)*VH+anim*(snow?40:240)+i*7)%VH;bx.fillRect(Math.floor(sx),Math.floor(sy),snow?2:1,snow?2:4)}}
  const dk=darkness();if(dk>0.01){lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle='rgba(10,12,38,'+dk+')';lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
-  const lights=[[pl.x,pl.y-8,34+ST.light]];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);const o=obj[i];if(ground[i]===17&&(x+y)%3===0)lights.push([x*T+8,y*T+8,22]);if(!o)continue;const L=OD[o.t]&&OD[o.t].light;if(L)lights.push([x*T+8,y*T+2,L]);else if(o.t==='furnace'&&o.it&&now()<o.done)lights.push([x*T+8,y*T+8,30])}
+  const lights=[[pl.x,pl.y-8,(CM.dark?70:34)+ST.light]];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);const o=obj[i];if(ground[i]===17&&(x+y)%3===0)lights.push([x*T+8,y*T+8,22]);if(!o)continue;const L=OD[o.t]&&OD[o.t].light;if(L)lights.push([x*T+8,y*T+2,L]);else if(o.t==='furnace'&&o.it&&now()<o.done)lights.push([x*T+8,y*T+8,30])}
   for(const b of B)lights.push([b.x*T+18,(b.y+2)*T,26],[b.x*T+64,(b.y+2)*T,26]);for(const s of shots)if(s.k!=='arrow')lights.push([s.x,s.y,20]);
   for(const[wx,wy,r]of lights){const sx=wx-camX,sy=wy-camY;if(sx<-r||sy<-r||sx>VW+r||sy>VH+r)continue;const gr=lx.createRadialGradient(sx,sy,0,sx,sy,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(0.6,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=gr;lx.fillRect(sx-r,sy-r,r*2,r*2)}
   bx.drawImage(lc,0,0)}
@@ -1355,21 +1526,21 @@ function render(){const tW=W*T,tH=H*T;
 function drawHeld(){const it=heldIt();if(!it||swing<=0||(it.k!=='tool'&&it.k!=='weapon'))return;const[dx,dy]=DV[pl.dir];const k=swing/0.22;const ic=iconCanvas(it.id);
  bx.save();bx.translate(Math.round(pl.x+dx*9),Math.round(pl.y-10+dy*5));bx.rotate((pl.dir===3?1:-1)*(k-0.5)*1.6);bx.drawImage(ic,-9,-14);bx.restore();
  if(it.k==='weapon'&&it.wt==='sword'&&k>0.5){bx.strokeStyle='rgba(255,255,255,.6)';bx.beginPath();bx.arc(pl.x+dx*6,pl.y-8+dy*4,14,Math.atan2(dy,dx)-1,Math.atan2(dy,dx)+1);bx.stroke()}}
-function darkness(){const h=time/60;let d=0;if(h>=17)d=Math.min(0.68,(h-17)/4*0.68);if(h<7)d=Math.max(0,(7-h)*0.3);if(weather==='rain')d=Math.max(d,0.12);if(weather==='storm')d=Math.max(d,0.25);return d}
+function darkness(){if(CM&&CM.dark)return 0.86;const h=time/60;let d=0;if(h>=17)d=Math.min(0.68,(h-17)/4*0.68);if(h<7)d=Math.max(0,(7-h)*0.3);if(weather==='rain')d=Math.max(d,0.12);if(weather==='storm')d=Math.max(d,0.25);return d}
 
 // ================= 起動 =================
 let last=performance.now();
 function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;try{update(dt);render();updateHUD()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 function start(){genGround();resize();
- let hadOld=false;try{hadOld=!!localStorage.getItem('nobinobi_hakoniwa_v1')}catch(e){}
- const loaded=load();if(!loaded)newGame();calcStats();
+ let hadOld=false;try{hadOld=!!(localStorage.getItem('nobinobi_hakoniwa_v1')||localStorage.getItem('nobinobi_hakoniwa_v2'))}catch(e){}
+ const loaded=load();if(!loaded)newGame();calcStats();resetTrail();
  dirtyHot=true;requestAnimationFrame(loop);
- if(!loaded)showDialog('ようこそ、のびのび島へ！',(hadOld?'（島が大きくなったので、新しい島で始まります）\n\n':'')+'ここには決まったストーリーはありません。\n畑を耕しても、釣りをしても、冒険に出ても、家を建てても、ぜんぶ自由。\n好きなように暮らして、お金を稼ぎましょう。\n\n'+HELP,[['はじめる',closeDialog]]);
+ if(!loaded)showDialog('ようこそ、のびのび島へ！',(hadOld?'（世界がワールドマップ式に変わったので、新しい島で始まります）\n\n':'')+'ここには決まったストーリーはありません。\n畑を耕しても、釣りをしても、冒険に出ても、家を建てても、ぜんぶ自由。\n好きなように暮らして、お金を稼ぎましょう。\n\n'+HELP,[['はじめる',closeDialog]]);
  else toast(day+'日目のつづきから')}
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('beforeunload',save);
-window.__G={get pl(){return pl},get inv(){return inv},get obj(){return obj},get ground(){return ground},get mons(){return mons},get ev(){return ev},get TOWNS(){return TOWNS},get DOCKS(){return DOCKS},get LAIR(){return LAIR},get explored(){return explored},
- addItem,newDay,act,get time(){return time},set time(v){time=v},openMenu,openShop,closePanel,closeDialog,interact,target,spawnMon,save,load,calcStats,equip,rollEvents,useItem,openFerry,W,H};
+window.__G={get pl(){return pl},get inv(){return inv},get obj(){return obj},get ground(){return ground},get mons(){return mons},get ev(){return ev},get MAPS(){return MAPS},get cur(){return cur},get CM(){return CM},get W(){return W},get H(){return H},enterMap,setMap,exitToOver,enterLM,get explored(){return explored},
+ addItem,newDay,act,get time(){return time},set time(v){time=v},openMenu,openShop,closePanel,closeDialog,interact,target,spawnMon,save,load,calcStats,equip,rollEvents,useItem,openFerry};
 if(document.fonts&&document.fonts.load){Promise.race([document.fonts.load('16px DotGothic16'),new Promise(r=>setTimeout(r,1500))]).finally(start)}else start();
 })();
 </script>
